@@ -414,6 +414,16 @@
     let tapCount = 0;
     let firstTapTime = 0;
 
+    // Solo ordenadores: se bloquea en móviles y tablets
+    function isMobileOrTablet() {
+        // Los iPad se identifican como Mac, pero a diferencia de un Mac son táctiles
+        const isIPad = /Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1;
+        const isMobileAgent = /Android|iPhone|iPad|iPod|Mobi/i.test(navigator.userAgent);
+        // Puntero principal táctil (los portátiles con pantalla táctil no cuentan)
+        const isTouchFirst = window.matchMedia('(pointer: coarse)').matches;
+        return isIPad || isMobileAgent || isTouchFirst;
+    }
+
     function ensureDoomModal() {
         if (modalEl) return modalEl;
 
@@ -454,8 +464,24 @@
         const stage = modal.querySelector('#doomStage');
 
         if (stage) {
-            if (DOOM_EMBED_URL) {
-                stage.innerHTML = `<iframe src="${DOOM_EMBED_URL}" allow="autoplay; fullscreen; gamepad" allowfullscreen></iframe>`;
+            if (isMobileOrTablet()) {
+                stage.innerHTML = `
+                    <p style="padding: 16px; text-align: center; line-height: 1.6;">
+                        Este secreto solo se puede jugar desde un ordenador.
+                    </p>
+                `;
+            } else if (DOOM_EMBED_URL) {
+                stage.innerHTML = `<iframe src="${DOOM_EMBED_URL}" title="DOOM" allow="autoplay; fullscreen; gamepad" allowfullscreen></iframe>`;
+
+                // El teclado va al juego, y las teclas pulsadas dentro del iframe
+                // no llegan a esta página: hay que escuchar ESC también allí
+                const frame = stage.querySelector('iframe');
+                frame.addEventListener('load', () => {
+                    frame.contentWindow.focus();
+                    frame.contentDocument?.addEventListener('keydown', (e) => {
+                        if (e.key === 'Escape') closeDoomModal();
+                    });
+                });
             } else {
                 stage.innerHTML = `
                     <div style="padding: 24px; text-align: center; max-width: 440px;">

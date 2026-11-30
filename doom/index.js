@@ -18,12 +18,6 @@ import { initGamepadInput } from './src/input/gamepad.js';
 import { initDebugMenu, updateDebugStats } from './src/ui/debug.js';
 import './src/ui/spectator.js';
 
-import { defineConfig } from 'vite';
-
-export default defineConfig({
-    base: './',
-});
-
 let debugEnabled = false;
 
 window.debug = function () {

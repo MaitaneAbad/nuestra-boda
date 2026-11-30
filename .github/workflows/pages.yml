@@ -1,0 +1,48 @@
+name: Publicar en GitHub Pages
+
+on:
+    push:
+        branches: [main]
+    workflow_dispatch:
+
+permissions:
+    contents: read
+    pages: write
+    id-token: write
+
+concurrency:
+    group: pages
+    cancel-in-progress: true
+
+jobs:
+    deploy:
+        runs-on: ubuntu-latest
+        environment:
+            name: github-pages
+            url: ${{ steps.deployment.outputs.page_url }}
+        steps:
+            - uses: actions/checkout@v4
+
+            - uses: actions/setup-node@v4
+              with:
+                  node-version: 22
+
+            - name: Compilar el Doom
+              working-directory: doom
+              run: |
+                  npm install
+                  npm run build
+
+            # Solo se publica la web y el juego ya compilado
+            - name: Montar la web
+              run: |
+                  mkdir -p _site/doom
+                  cp -r index.html css js media _site/
+                  cp -r doom/dist doom/LICENSE.txt _site/doom/
+
+            - uses: actions/upload-pages-artifact@v3
+              with:
+                  path: _site
+
+            - uses: actions/deploy-pages@v4
+              id: deployment

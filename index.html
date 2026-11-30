@@ -1,293 +1,285 @@
 <!doctype html>
 <html lang="es">
-    <head>
-        <meta charset="UTF-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <title>Nuestra Boda — Alianza Mágica &amp; Galáctica</title>
 
-        <!-- Tipografías editoriales elegantes -->
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-        <link
-            href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=Cinzel:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Lora:ital,wght@0,400;0,500;1,400&display=swap"
-            rel="stylesheet"
-        />
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Nuestra Boda — Alianza Mágica &amp; Galáctica</title>
 
-        <!-- Hojas de estilo -->
-        <link rel="stylesheet" href="css/styles.css" />
-        <link rel="stylesheet" href="css/doom.css" />
-        <link rel="stylesheet" href="css/pruebas.css" />
+    <!-- Tipografías editoriales elegantes -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=Cinzel:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Lora:ital,wght@0,400;0,500;1,400&display=swap"
+        rel="stylesheet" />
 
-        <!-- <script src="js/main.js"></script> -->
-        <script src="js/main.js" defer></script>
-        <script src="js/doom.js" defer></script>
-    </head>
+    <!-- Hojas de estilo -->
+    <link rel="stylesheet" href="css/styles.css" />
+    <link rel="stylesheet" href="css/doom.css" />
+    <link rel="stylesheet" href="css/pruebas.css" />
 
-    <body class="gatefold-locked">
-        <!-- Invitación Tríptico 3D a Pantalla Completa -->
-        <div id="gatefoldOverlay" class="gatefold-overlay">
-            <div class="gatefold-scene" id="gatefoldScene">
-                <!-- Fondo interior revelado al abrir -->
-                <div class="gatefold-inner-bg">
-                    <div class="inner-reveal-card">
-                        <p class="inner-subtitle">Una alianza entre la Fuerza y la Magia</p>
-                        <h2 class="inner-names">Maitane &amp; Javier</h2>
-                        <p class="inner-date">03 · Abril · 2027</p>
-                    </div>
+    <!-- <script src="js/main.js"></script> -->
+    <script src="js/main.js" defer></script>
+    <script src="js/doom.js" defer></script>
+</head>
+
+<body class="gatefold-locked">
+    <!-- Invitación Tríptico 3D a Pantalla Completa -->
+    <div id="gatefoldOverlay" class="gatefold-overlay">
+        <div class="gatefold-scene" id="gatefoldScene">
+            <!-- Fondo interior revelado al abrir -->
+            <div class="gatefold-inner-bg">
+                <div class="inner-reveal-card">
+                    <p class="inner-subtitle">Una alianza entre la Fuerza y la Magia</p>
+                    <h2 class="inner-names">Maitane &amp; Javier</h2>
+                    <p class="inner-date">03 · Abril · 2027</p>
+                </div>
+            </div>
+
+            <!-- Puerta izquierda -->
+            <div class="door door-left">
+                <!-- Si usas imagen de Canva para la puerta izquierda, descomenta: -->
+                <!-- <img src="media/img/puerta-izq.png" alt="" class="door-canva-art" /> -->
+                <div class="door-content">
+                    <img src="media/img/esquina.png" alt="" class="door-corner door-corner-tl" />
+                    <img src="media/img/esquina.png" alt="" class="door-corner door-corner-bl" />
                 </div>
 
-                <!-- Puerta izquierda -->
-                <div class="door door-left">
-                    <!-- Si usas imagen de Canva para la puerta izquierda, descomenta: -->
-                    <!-- <img src="media/img/puerta-izq.png" alt="" class="door-canva-art" /> -->
-                    <div class="door-content">
-                        <img src="media/img/esquina.png" alt="" class="door-corner door-corner-tl" />
-                        <img src="media/img/esquina.png" alt="" class="door-corner door-corner-bl" />
-                    </div>
+                <!-- Sello pegado al borde derecho de la puerta izquierda -->
+                <button type="button" id="openGatefoldBtn" class="center-seal-trigger" aria-label="Abrir invitación">
+                    <img src="media/img/sello-2.png" alt="Abrir invitación" class="center-seal-img" />
+                    <span class="center-seal-label">Pulsa para abrir</span>
+                </button>
+            </div>
 
-                    <!-- Sello pegado al borde derecho de la puerta izquierda -->
-                    <button type="button" id="openGatefoldBtn" class="center-seal-trigger" aria-label="Abrir invitación">
-                        <img src="media/img/sello-2.png" alt="Abrir invitación" class="center-seal-img" />
-                        <span class="center-seal-label">Pulsa para abrir</span>
-                    </button>
-                </div>
-
-                <!-- Puerta derecha -->
-                <div class="door door-right">
-                    <!-- Si usas imagen de Canva para la puerta derecha, descomenta: -->
-                    <!-- <img src="media/img/puerta-der.png" alt="" class="door-canva-art" /> -->
-                    <div class="door-content">
-                        <img src="media/img/esquina.png" alt="" class="door-corner door-corner-tr" />
-                        <img src="media/img/esquina.png" alt="" class="door-corner door-corner-br" />
-                    </div>
+            <!-- Puerta derecha -->
+            <div class="door door-right">
+                <!-- Si usas imagen de Canva para la puerta derecha, descomenta: -->
+                <!-- <img src="media/img/puerta-der.png" alt="" class="door-canva-art" /> -->
+                <div class="door-content">
+                    <img src="media/img/esquina.png" alt="" class="door-corner door-corner-tr" />
+                    <img src="media/img/esquina.png" alt="" class="door-corner door-corner-br" />
                 </div>
             </div>
         </div>
+    </div>
 
-        <div class="frame-top-mask" aria-hidden="true"></div>
-        <!-- Marco ornamental fijo -->
-        <div class="page-frame" aria-hidden="true">
-            <img src="media/img/esquina.png" alt="" class="corner-ornament corner-tl" />
-            <img src="media/img/esquina.png" alt="" class="corner-ornament corner-tr" />
-            <img src="media/img/esquina.png" alt="" class="corner-ornament corner-bl" />
-            <img src="media/img/esquina.png" alt="" class="corner-ornament corner-br" />
-        </div>
+    <div class="frame-top-mask" aria-hidden="true"></div>
+    <!-- Marco ornamental fijo -->
+    <div class="page-frame" aria-hidden="true">
+        <img src="media/img/esquina.png" alt="" class="corner-ornament corner-tl" />
+        <img src="media/img/esquina.png" alt="" class="corner-ornament corner-tr" />
+        <img src="media/img/esquina.png" alt="" class="corner-ornament corner-bl" />
+        <img src="media/img/esquina.png" alt="" class="corner-ornament corner-br" />
+    </div>
 
-        <div class="invitation-scroll-area container">
-            <!-- Navegación -->
-            <nav>
-                <a href="#inicio">Inicio</a>
-                <a href="#evento">El Gran Día</a>
-                <a href="#pensadero">El Pensadero</a>
-                <a href="#asistencia">Confirmar</a>
-            </nav>
+    <div class="invitation-scroll-area container">
+        <!-- Navegación -->
+        <nav>
+            <a href="#inicio">Inicio</a>
+            <a href="#evento">El Gran Día</a>
+            <a href="#asistencia">Confirmar</a>
+        </nav>
 
-            <!-- Cabecera Principal -->
-            <header id="inicio">
-                <p class="subtitle">Una alianza entre la Fuerza y la Magia</p>
-                <h1>Maitane &amp; Javier</h1>
-                <p class="date-banner">3 · Abril · 2027</p>
+        <!-- Cabecera Principal -->
+        <header id="inicio">
+            <p class="subtitle">Una alianza entre la Fuerza y la Magia</p>
+            <h1>Maitane &amp; Javier</h1>
+            <p class="date-banner">3 · Abril · 2027</p>
 
-                <div class="countdown" id="countdown">
-                    <div class="count-item">
-                        <span class="count-num" id="days">00</span>
-                        <span class="count-label">Días</span>
-                    </div>
-                    <div class="count-item">
-                        <span class="count-num" id="hours">00</span>
-                        <span class="count-label">Horas</span>
-                    </div>
-                    <div class="count-item">
-                        <span class="count-num" id="minutes">00</span>
-                        <span class="count-label">Min</span>
-                    </div>
-                    <div class="count-item">
-                        <span class="count-num" id="seconds">00</span>
-                        <span class="count-label">Seg</span>
-                    </div>
+            <div class="countdown" id="countdown">
+                <div class="count-item">
+                    <span class="count-num" id="days">00</span>
+                    <span class="count-label">Días</span>
                 </div>
+                <div class="count-item">
+                    <span class="count-num" id="hours">00</span>
+                    <span class="count-label">Horas</span>
+                </div>
+                <div class="count-item">
+                    <span class="count-num" id="minutes">00</span>
+                    <span class="count-label">Min</span>
+                </div>
+                <div class="count-item">
+                    <span class="count-num" id="seconds">00</span>
+                    <span class="count-label">Seg</span>
+                </div>
+            </div>
 
-                <div class="divider"><span>✦</span></div>
-            </header>
+            <div class="divider"><span>✦</span></div>
+        </header>
 
-            <main>
-                <!-- Sección 1: Ceremonia y Celebración -->
-                <section id="evento">
-                    <h2>El Gran Día</h2>
-                    <p class="section-intro">
-                        Nos hace muchísima ilusión compartir con vosotros este capítulo tan especial de nuestra historia. Aquí tenéis las
-                        coordenadas para no perderos en la galaxia.
-                    </p>
+        <main>
+            <!-- Sección 1: Ceremonia y Celebración -->
+            <section id="evento">
+                <h2>El Gran Día</h2>
+                <p class="section-intro">
+                    Nos hace muchísima ilusión compartir con vosotros este capítulo tan especial de nuestra historia.
+                    Aquí tenéis las
+                    coordenadas para no perderos en la galaxia.
+                </p>
 
-                    <div class="cards-grid">
-                        <article class="paper-card">
-                            <h3>La Ceremonia</h3>
-                            <p class="card-time">12:30 Horas</p>
-                            <p class="card-detail">
-                                Jardines del Gran Salón
-                                <br />
-                                Calle de la Alianza, 42 — Madrid
-                            </p>
-                            <a href="https://maps.google.com" target="_blank" rel="noopener" class="btn-outline">Ver Mapa</a>
-                        </article>
-
-                        <article class="paper-card">
-                            <h3>El Banquete</h3>
-                            <p class="card-time">14:30 Horas</p>
-                            <p class="card-detail">
-                                Finca El Bosque Encantado
-                                <br />
-                                Carretera de las Estrellas, km 12
-                            </p>
-                            <a href="https://maps.google.com" target="_blank" rel="noopener" class="btn-outline">Cómo Llegar</a>
-                        </article>
-                    </div>
-                </section>
-
-                <div class="divider"><span>✦</span></div>
-
-                <!-- Sección 3: El Pensadero -->
-                <section id="pensadero">
-                    <h2>Captura la magia del Gran Día</h2>
-                    <div class="pensieve-box">
-                        <p class="section-intro">
-                            Sube tus fotos y vídeos a nuestro
-                            <strong>Pensadero</strong>
-                            compartido para guardar estos recuerdos para siempre.
+                <div class="cards-grid">
+                    <article class="paper-card">
+                        <h3>La Ceremonia</h3>
+                        <p class="card-time">12:30 Horas</p>
+                        <p class="card-detail">
+                            Jardines del Gran Salón
+                            <br />
+                            Calle de la Alianza, 42 — Madrid
                         </p>
-                        <a href="#" target="_blank" rel="noopener" class="btn-solid">Subir fotos al Pensadero</a>
-                    </div>
-                </section>
+                        <a href="https://maps.google.com" target="_blank" rel="noopener" class="btn-outline">Ver
+                            Mapa</a>
+                    </article>
 
-                <div class="divider"><span>✦</span></div>
+                    <article class="paper-card">
+                        <h3>El Banquete</h3>
+                        <p class="card-time">14:30 Horas</p>
+                        <p class="card-detail">
+                            Finca El Bosque Encantado
+                            <br />
+                            Carretera de las Estrellas, km 12
+                        </p>
+                        <a href="https://maps.google.com" target="_blank" rel="noopener" class="btn-outline">Cómo
+                            Llegar</a>
+                    </article>
+                </div>
+            </section>
 
-                <!-- Sección 4: Confirmación de Asistencia (RSVP) -->
-                <section id="asistencia">
-                    <h2>Confirmación de Asistencia</h2>
-                    <p class="section-intro">
-                        Por favor, confírmanos tu asistencia antes del 1 de noviembre para preparar vuestro sitio en la mesa.
-                    </p>
+            <div class="divider"><span>✦</span></div>
 
-                    <div class="paper-card rsvp-card">
-                        <form id="rsvpForm">
+            <!-- Sección 4: Confirmación de Asistencia (RSVP) -->
+            <section id="asistencia">
+                <h2>Confirmación de Asistencia</h2>
+                <p class="section-intro">
+                    Por favor, confírmanos tu asistencia antes del 1 de noviembre para preparar vuestro sitio en la
+                    mesa.
+                </p>
+
+                <div class="paper-card rsvp-card">
+                    <form id="rsvpForm">
+                        <div class="form-group">
+                            <label>Nombre y Apellidos del Invitado *</label>
+                            <div class="form-row-2">
+                                <div>
+                                    <input type="text" id="guestName" required placeholder="Nombre" />
+                                </div>
+                                <div>
+                                    <input type="text" id="guestLastName" required placeholder="Apellido" />
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="allergies">Intolerancias, alergias o dietas especiales *</label>
+                            <select id="allergies" required>
+                                <option value="" disabled selected>Seleccione...</option>
+                                <option value="Ninguna">Ninguna</option>
+                                <option value="Celiaca">Celíaca</option>
+                                <option value="Vegetariana">Vegetariana</option>
+                                <option value="Vegana">Vegana</option>
+                                <option value="Otra">Otra (especificar en notas)</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label>¿Nos acompañas en nuestro gran día? *</label>
+                            <div class="radio-stack">
+                                <label class="radio-option">
+                                    <input type="radio" name="attendance" value="Sí" required />
+                                    ¡Acepto la misión! Allí estaré
+                                </label>
+                                <label class="radio-option">
+                                    <input type="radio" name="attendance" value="No" required />
+                                    🌌 Lamentablemente, la Fuerza no me acompaña esta vez
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="song">Canción que no puede faltar en la fiesta</label>
+                            <input type="text" id="song" placeholder="Artista y título..." />
+                        </div>
+
+                        <hr class="form-divider" />
+
+                        <div class="form-group">
+                            <label>¿Vienes con acompañante? *</label>
+                            <div class="radio-inline">
+                                <label class="radio-option">
+                                    <input type="radio" name="hasCompanion" value="Sí" id="companionYes" />
+                                    Sí
+                                </label>
+                                <label class="radio-option">
+                                    <input type="radio" name="hasCompanion" value="No" id="companionNo" checked />
+                                    No
+                                </label>
+                            </div>
+                        </div>
+
+                        <div id="companionSection" class="companion-panel" style="display: none">
                             <div class="form-group">
-                                <label>Nombre y Apellidos del Invitado *</label>
+                                <label>Nombre y Apellidos del acompañante</label>
                                 <div class="form-row-2">
                                     <div>
-                                        <input type="text" id="guestName" required placeholder="Nombre" />
+                                        <input type="text" id="companionName" placeholder="Nombre" />
                                     </div>
                                     <div>
-                                        <input type="text" id="guestLastName" required placeholder="Apellido" />
+                                        <input type="text" id="companionLastName" placeholder="Apellido" />
                                     </div>
                                 </div>
                             </div>
 
                             <div class="form-group">
-                                <label for="allergies">Intolerancias, alergias o dietas especiales *</label>
-                                <select id="allergies" required>
+                                <label for="companionAllergies">Intolerancias, alergias o dietas especiales del
+                                    acompañante</label>
+                                <select id="companionAllergies">
                                     <option value="" disabled selected>Seleccione...</option>
                                     <option value="Ninguna">Ninguna</option>
                                     <option value="Celiaca">Celíaca</option>
                                     <option value="Vegetariana">Vegetariana</option>
                                     <option value="Vegana">Vegana</option>
-                                    <option value="Otra">Otra (especificar en notas)</option>
+                                    <option value="Otra">Otra</option>
                                 </select>
                             </div>
+                        </div>
 
-                            <div class="form-group">
-                                <label>¿Nos acompañas en nuestro gran día? *</label>
-                                <div class="radio-stack">
-                                    <label class="radio-option">
-                                        <input type="radio" name="attendance" value="Sí" required />
-                                        ¡Acepto la misión! Allí estaré
-                                    </label>
-                                    <label class="radio-option">
-                                        <input type="radio" name="attendance" value="No" required />
-                                        🌌 Lamentablemente, la Fuerza no me acompaña esta vez
-                                    </label>
-                                </div>
-                            </div>
-
-                            <div class="form-group">
-                                <label for="song">Canción que no puede faltar en la fiesta</label>
-                                <input type="text" id="song" placeholder="Artista y título..." />
-                            </div>
-
-                            <hr class="form-divider" />
-
-                            <div class="form-group">
-                                <label>¿Vienes con acompañante? *</label>
-                                <div class="radio-inline">
-                                    <label class="radio-option">
-                                        <input type="radio" name="hasCompanion" value="Sí" id="companionYes" />
-                                        Sí
-                                    </label>
-                                    <label class="radio-option">
-                                        <input type="radio" name="hasCompanion" value="No" id="companionNo" checked />
-                                        No
-                                    </label>
-                                </div>
-                            </div>
-
-                            <div id="companionSection" class="companion-panel" style="display: none">
-                                <div class="form-group">
-                                    <label>Nombre y Apellidos del acompañante</label>
-                                    <div class="form-row-2">
-                                        <div>
-                                            <input type="text" id="companionName" placeholder="Nombre" />
-                                        </div>
-                                        <div>
-                                            <input type="text" id="companionLastName" placeholder="Apellido" />
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div class="form-group">
-                                    <label for="companionAllergies">Intolerancias, alergias o dietas especiales del acompañante</label>
-                                    <select id="companionAllergies">
-                                        <option value="" disabled selected>Seleccione...</option>
-                                        <option value="Ninguna">Ninguna</option>
-                                        <option value="Celiaca">Celíaca</option>
-                                        <option value="Vegetariana">Vegetariana</option>
-                                        <option value="Vegana">Vegana</option>
-                                        <option value="Otra">Otra</option>
-                                    </select>
-                                </div>
-                            </div>
-
-                            <button type="submit" class="btn-solid full-width" id="submitBtn" style="margin-top: 16px">
-                                Enviar Confirmación
-                            </button>
-                            <p id="rsvpFeedback" class="feedback-msg"></p>
-                        </form>
-                    </div>
-                </section>
-            </main>
-
-            <footer>
-                <p>
-                    Maitane &amp; Javier
-                    <br />
-                    Con todo nuestro cariño
-                </p>
-            </footer>
-        </div>
-        <!-- Modal Easter Egg: "Lamentablemente, la Fuerza no me acompaña esta vez" -->
-        <div id="forceEasterEggModal" class="easter-modal" role="dialog" aria-modal="true" aria-labelledby="easterModalTitle" hidden>
-            <div class="easter-modal-backdrop" data-close-modal="true"></div>
-            <div class="easter-modal-card">
-                <span class="easter-badge">TRANSMISIÓN INTERCEPTADA</span>
-                <h3 id="easterModalTitle">¿Seguro, padawan?</h3>
-                <p class="easter-modal-text">
-                    ¿De verdad vas a rechazar la invitación? El lado oscuro del sofá no compensa... ¿estás seguro de que no te vas a pasar
-                    aunque sea a brindar?
-                </p>
-                <div class="easter-modal-actions">
-                    <button type="button" class="btn-outline" id="confirmDeclineBtn">Sí, lo tengo clarísimo</button>
-                    <button type="button" class="btn-solid" id="reconsiderBtn">Vale, me lo pienso mejor</button>
+                        <button type="submit" class="btn-solid full-width" id="submitBtn" style="margin-top: 16px">
+                            Enviar Confirmación
+                        </button>
+                        <p id="rsvpFeedback" class="feedback-msg"></p>
+                    </form>
                 </div>
+            </section>
+        </main>
+
+        <footer>
+            <p>
+                Maitane &amp; Javier
+                <br />
+                Con todo nuestro cariño
+            </p>
+        </footer>
+    </div>
+    <!-- Modal Easter Egg: "Lamentablemente, la Fuerza no me acompaña esta vez" -->
+    <div id="forceEasterEggModal" class="easter-modal" role="dialog" aria-modal="true"
+        aria-labelledby="easterModalTitle" hidden>
+        <div class="easter-modal-backdrop" data-close-modal="true"></div>
+        <div class="easter-modal-card">
+            <span class="easter-badge">TRANSMISIÓN INTERCEPTADA</span>
+            <h3 id="easterModalTitle">¿Seguro, padawan?</h3>
+            <p class="easter-modal-text">
+                ¿De verdad vas a rechazar la invitación? El lado oscuro del sofá no compensa... ¿estás seguro de que no
+                te vas a pasar
+                aunque sea a brindar?
+            </p>
+            <div class="easter-modal-actions">
+                <button type="button" class="btn-outline" id="confirmDeclineBtn">Sí, lo tengo clarísimo</button>
+                <button type="button" class="btn-solid" id="reconsiderBtn">Vale, me lo pienso mejor</button>
             </div>
         </div>
-        <!-- <script src="js/main.js"></script> -->
-    </body>
+    </div>
+    <!-- <script src="js/main.js"></script> -->
+</body>
+
 </html>

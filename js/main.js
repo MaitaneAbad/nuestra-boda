@@ -1,4 +1,3 @@
-
 // =========================================
 // 0. APERTURA 3D LENTA CON ZOOM HACIA LA WEB
 // =========================================
@@ -20,18 +19,15 @@
         // 1. Abren las puertas laterales en 3D (6.5s en CSS)
         scene.classList.add('doors-open');
 
-        // 2. A los 1.8s entra la tarjeta interior con zoom progresivo (4.4s en CSS)
+        // 2. Entra la tarjeta interior con zoom progresivo
         setTimeout(() => {
             scene.classList.add('zoom-in');
         }, 740);
 
-        // 3. A los 6.6s (justo al terminar la apertura de 6.5s), fundido hacia la web (1.8s en CSS)
+        // 3. Empieza el fundido hacia la web (1.8s en CSS)
         setTimeout(() => {
             overlay.classList.add('is-done');
             document.body.classList.remove('gatefold-locked');
-            if (xwing) {
-                xwing.style.animationPlayState = 'running';
-            }
         }, 3600);
 
         // 4. A los 8.6s (200ms tras acabar el fundido de 1.8s), ocultamos el overlay
@@ -40,6 +36,7 @@
         }, 8600);
     });
 })();
+
 // =========================================
 // 1. CUENTA ATRÁS
 // =========================================
@@ -159,7 +156,7 @@ const resultsContainer = document.getElementById('searchResults');
 function normalizeText(str) {
     return str
         .normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[̀-ͯ]/g, '')
         .toLowerCase()
         .trim();
 }
@@ -202,71 +199,209 @@ if (searchInput && resultsContainer) {
 }
 
 // =========================================
-// 3. MOSTRAR/OCULTAR ACOMPAÑANTE + RSVP
+// 3. ACOMPAÑANTES, CAMPO "OTRA" Y RSVP
 // =========================================
 const companionRadios = document.querySelectorAll('input[name="hasCompanion"]');
 const companionSection = document.getElementById('companionSection');
+const companionCount = document.getElementById('companionCount');
+const companionList = document.getElementById('companionList');
 
+// Mostrar/ocultar la sección de acompañantes
 companionRadios.forEach((radio) => {
     radio.addEventListener('change', function () {
-        if (companionSection) {
-            companionSection.style.display = this.value === 'Sí' ? 'block' : 'none';
+        const hasCompanion = this.value === 'Sí';
+        if (companionSection) companionSection.style.display = hasCompanion ? 'block' : 'none';
+        if (companionCount) {
+            companionCount.required = hasCompanion;
+            if (!hasCompanion) {
+                companionCount.value = '';
+                if (companionList) companionList.innerHTML = '';
+            }
         }
     });
 });
 
-// const scriptURL = 'PEGAR_AQUI_TU_URL_DE_GOOGLE_APPS_SCRIPT';
-// const rsvpForm = document.getElementById('rsvpForm');
+// Campo de texto libre (con fundido) cuando eligen "Otra" en intolerancias
+function setupOtherField(selectId, inputId) {
+    const select = document.getElementById(selectId);
+    const input = document.getElementById(inputId);
+    const wrap = input?.closest('.other-field');
+    if (!select || !input || !wrap) return;
 
-// if (rsvpForm) {
-//     rsvpForm.addEventListener('submit', function (e) {
-//         e.preventDefault();
+    select.addEventListener('change', () => {
+        const isOther = select.value === 'Otra';
+        wrap.classList.toggle('is-open', isOther);
+        input.required = isOther && selectId === 'allergies'; // obligatorio solo para el invitado
+        if (isOther) input.focus({ preventScroll: true });
+        else input.value = '';
+    });
+}
 
-//         const submitBtn = document.getElementById('submitBtn');
-//         const feedback = document.getElementById('rsvpFeedback');
-//         const attendanceChecked = document.querySelector('input[name="attendance"]:checked');
-//         const hasCompanionChecked = document.querySelector('input[name="hasCompanion"]:checked');
+setupOtherField('allergies', 'allergiesOther');
 
-//         submitBtn.disabled = true;
-//         submitBtn.textContent = 'Enviando lechuza...';
-//         feedback.style.display = 'block';
-//         feedback.style.color = 'var(--ink-sepia)';
-//         feedback.textContent = 'Transmitiendo datos a la Orden...';
+// Devuelve la intolerancia elegida, o "Otra: texto" si escribieron algo
+function resolveAllergy(selectId, inputId) {
+    const value = document.getElementById(selectId).value || 'Ninguna';
+    if (value !== 'Otra') return value;
+    const text = document.getElementById(inputId).value.trim();
+    return text ? `Otra: ${text}` : 'Otra';
+}
 
-//         const formData = {
-//             nombre: document.getElementById('guestName').value.trim(),
-//             apellidos: document.getElementById('guestLastName').value.trim(),
-//             asistencia: attendanceChecked ? attendanceChecked.value : '',
-//             alergias: document.getElementById('allergies').value || 'Ninguna',
-//             cancion: document.getElementById('song').value.trim(),
-//             conAcompanante: hasCompanionChecked ? hasCompanionChecked.value : 'No',
-//             nombreAcompanante: document.getElementById('companionName').value.trim(),
-//             apellidosAcompanante: document.getElementById('companionLastName').value.trim(),
-//             alergiasAcompanante: document.getElementById('companionAllergies').value || 'Ninguna',
-//         };
+// Cajas de acompañantes según la cantidad elegida
+function companionBoxHTML(i) {
+    return `
+        <div class="companion-box" data-index="${i}">
+            <h4 class="companion-title">Acompañante ${i}</h4>
 
-//         fetch(scriptURL, {
-//             method: 'POST',
-//             mode: 'no-cors',
-//             headers: { 'Content-Type': 'application/json' },
-//             body: JSON.stringify(formData),
-//         })
-//             .then(() => {
-//                 feedback.textContent = `¡Muchas gracias, ${formData.nombre}! Tu confirmación se ha registrado con éxito.`;
-//                 this.reset();
-//                 if (companionSection) companionSection.style.display = 'none';
-//                 submitBtn.disabled = false;
-//                 submitBtn.textContent = 'Enviar Confirmación';
-//             })
-//             .catch((error) => {
-//                 console.error('Error!', error.message);
-//                 feedback.style.color = '#a94442';
-//                 feedback.textContent = 'Hubo un pequeño error en la red galáctica. Por favor, inténtalo de nuevo.';
-//                 submitBtn.disabled = false;
-//                 submitBtn.textContent = 'Enviar Confirmación';
-//             });
-//     });
-// }
+            <div class="form-group">
+                <label>Tipo de invitado *</label>
+                <div class="radio-inline">
+                    <label class="radio-option">
+                        <input type="radio" name="companionType${i}" value="Adulto" checked />
+                        Adulto
+                    </label>
+                    <label class="radio-option">
+                        <input type="radio" name="companionType${i}" value="Niño" />
+                        Niño
+                    </label>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Nombre y Apellidos del acompañante *</label>
+                <div class="form-row-2">
+                    <div><input type="text" id="companionName${i}" required placeholder="Nombre" /></div>
+                    <div><input type="text" id="companionLastName${i}" required placeholder="Apellido" /></div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="companionAllergies${i}">Intolerancias, alergias o dietas especiales del acompañante</label>
+                <select id="companionAllergies${i}">
+                    <option value="" disabled selected>Seleccione...</option>
+                    <option value="Ninguna">Ninguna</option>
+                    <option value="Celiaca">Celíaca</option>
+                    <option value="Vegetariana">Vegetariana</option>
+                    <option value="Vegana">Vegana</option>
+                    <option value="Otra">Otra</option>
+                </select>
+                <div class="other-field">
+                    <div>
+                        <input type="text" id="companionAllergiesOther${i}" placeholder="Cuéntanos qué necesita..." maxlength="200" />
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+}
+
+function renderCompanions(total) {
+    // Guardamos lo ya escrito para no perderlo al cambiar la cantidad
+    const saved = {};
+    companionList.querySelectorAll('.companion-box').forEach((box) => {
+        const i = box.dataset.index;
+        saved[i] = {
+            type: box.querySelector(`input[name="companionType${i}"]:checked`)?.value,
+            name: document.getElementById(`companionName${i}`).value,
+            last: document.getElementById(`companionLastName${i}`).value,
+            allergy: document.getElementById(`companionAllergies${i}`).value,
+            other: document.getElementById(`companionAllergiesOther${i}`).value,
+        };
+    });
+
+    companionList.innerHTML = '';
+    for (let i = 1; i <= total; i++) {
+        companionList.insertAdjacentHTML('beforeend', companionBoxHTML(i));
+        setupOtherField(`companionAllergies${i}`, `companionAllergiesOther${i}`);
+
+        const s = saved[i];
+        if (s) {
+            if (s.type) {
+                document.querySelector(`input[name="companionType${i}"][value="${s.type}"]`).checked = true;
+            }
+            document.getElementById(`companionName${i}`).value = s.name;
+            document.getElementById(`companionLastName${i}`).value = s.last;
+            const sel = document.getElementById(`companionAllergies${i}`);
+            sel.value = s.allergy;
+            sel.dispatchEvent(new Event('change'));
+            if (s.allergy === 'Otra') document.getElementById(`companionAllergiesOther${i}`).value = s.other;
+        }
+    }
+}
+
+if (companionCount && companionList) {
+    companionCount.addEventListener('change', () => renderCompanions(parseInt(companionCount.value, 10) || 0));
+}
+
+// Resumen de todos los acompañantes en un solo texto
+function collectCompanions() {
+    if (!companionList) return '';
+    return Array.from(companionList.querySelectorAll('.companion-box'))
+        .map((box) => {
+            const i = box.dataset.index;
+            const tipo = box.querySelector(`input[name="companionType${i}"]:checked`)?.value || 'Adulto';
+            const nombre = document.getElementById(`companionName${i}`).value.trim();
+            const apellidos = document.getElementById(`companionLastName${i}`).value.trim();
+            const alergias = resolveAllergy(`companionAllergies${i}`, `companionAllergiesOther${i}`);
+            return `${tipo}: ${nombre} ${apellidos} (${alergias})`;
+        })
+        .join(' | ');
+}
+
+// ---- Envío del RSVP (Google Apps Script) ----
+const scriptURL = 'PEGAR_AQUI_TU_URL_DE_GOOGLE_APPS_SCRIPT';
+const rsvpForm = document.getElementById('rsvpForm');
+
+if (rsvpForm) {
+    rsvpForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+
+        const submitBtn = document.getElementById('submitBtn');
+        const feedback = document.getElementById('rsvpFeedback');
+        const attendanceChecked = document.querySelector('input[name="attendance"]:checked');
+        const hasCompanionChecked = document.querySelector('input[name="hasCompanion"]:checked');
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Enviando lechuza...';
+        feedback.style.display = 'block';
+        feedback.style.color = 'var(--ink-sepia)';
+        feedback.textContent = 'Transmitiendo datos a la Orden...';
+
+        const formData = {
+            nombre: document.getElementById('guestName').value.trim(),
+            apellidos: document.getElementById('guestLastName').value.trim(),
+            asistencia: attendanceChecked ? attendanceChecked.value : '',
+            alergias: resolveAllergy('allergies', 'allergiesOther'),
+            cancion: document.getElementById('song').value.trim(),
+            conAcompanante: hasCompanionChecked ? hasCompanionChecked.value : 'No',
+            numAcompanantes: companionCount ? companionCount.value || '0' : '0',
+            acompanantes: collectCompanions(),
+        };
+
+        fetch(scriptURL, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(formData),
+        })
+            .then(() => {
+                feedback.textContent = `¡Muchas gracias, ${formData.nombre}! Tu confirmación se ha registrado con éxito.`;
+                rsvpForm.reset();
+                if (companionSection) companionSection.style.display = 'none';
+                if (companionList) companionList.innerHTML = '';
+                document.getElementById('allergiesOther').closest('.other-field').classList.remove('is-open');
+            })
+            .catch((error) => {
+                console.error('Error!', error.message);
+                feedback.style.color = '#a94442';
+                feedback.textContent = 'Hubo un pequeño error en la red galáctica. Por favor, inténtalo de nuevo.';
+            })
+            .finally(() => {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Enviar Confirmación';
+            });
+    });
+}
 
 // =========================================
 // EASTER EGG (2 NIVELES - SOLO MÓVIL): "LA FUERZA NO ME ACOMPAÑA"

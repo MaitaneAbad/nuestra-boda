@@ -18,7 +18,9 @@
     <link rel="stylesheet" href="css/doom.css" />
     <link rel="stylesheet" href="css/pruebas.css" />
 
-    <!-- <script src="js/main.js"></script> -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js" defer></script>
+    <script src="js/xwing.js" defer></script>
     <script src="js/main.js" defer></script>
     <script src="js/doom.js" defer></script>
 </head>
@@ -178,8 +180,14 @@
                                 <option value="Celiaca">Celíaca</option>
                                 <option value="Vegetariana">Vegetariana</option>
                                 <option value="Vegana">Vegana</option>
-                                <option value="Otra">Otra (especificar en notas)</option>
+                                <option value="Otra">Otra</option>
                             </select>
+                            <div class="other-field">
+                                <div>
+                                    <input type="text" id="allergiesOther" placeholder="Cuéntanos qué necesitas..."
+                                        maxlength="200" />
+                                </div>
+                            </div>
                         </div>
 
                         <div class="form-group">
@@ -217,31 +225,20 @@
                             </div>
                         </div>
 
-                        <div id="companionSection" class="companion-panel" style="display: none">
+                        <div id="companionSection" style="display: none; margin-top: 16px">
                             <div class="form-group">
-                                <label>Nombre y Apellidos del acompañante</label>
-                                <div class="form-row-2">
-                                    <div>
-                                        <input type="text" id="companionName" placeholder="Nombre" />
-                                    </div>
-                                    <div>
-                                        <input type="text" id="companionLastName" placeholder="Apellido" />
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="form-group">
-                                <label for="companionAllergies">Intolerancias, alergias o dietas especiales del
-                                    acompañante</label>
-                                <select id="companionAllergies">
+                                <label for="companionCount">¿Cuántos acompañantes? *</label>
+                                <select id="companionCount">
                                     <option value="" disabled selected>Seleccione...</option>
-                                    <option value="Ninguna">Ninguna</option>
-                                    <option value="Celiaca">Celíaca</option>
-                                    <option value="Vegetariana">Vegetariana</option>
-                                    <option value="Vegana">Vegana</option>
-                                    <option value="Otra">Otra</option>
+                                    <option value="1">1</option>
+                                    <option value="2">2</option>
+                                    <option value="3">3</option>
+                                    <option value="4">4</option>
+                                    <option value="5">5</option>
                                 </select>
                             </div>
+
+                            <div id="companionList"></div>
                         </div>
 
                         <button type="submit" class="btn-solid full-width" id="submitBtn" style="margin-top: 16px">

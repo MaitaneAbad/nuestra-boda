@@ -247,6 +247,34 @@ function resolveAllergy(selectId, inputId) {
     return text ? `Otra: ${text}` : 'Otra';
 }
 
+// El menú solo es obligatorio si asisten
+function menuRequired() {
+    return document.querySelector('input[name="attendance"]:checked')?.value === 'Sí';
+}
+
+function updateMenuRequired() {
+    const attending = menuRequired();
+    // "¿Vienes con acompañante?" solo es obligatorio si asisten
+    companionRadios.forEach((r) => (r.required = attending));
+    document.querySelectorAll('.menu-group').forEach((g) => {
+        // El menú de un acompañante solo aplica si es adulto
+        const box = g.closest('.companion-box');
+        const isAdult = !box || box.querySelector('input[name^="companionType"]:checked')?.value === 'Adulto';
+        // Invitado: solo si asiste. Acompañante: siempre que sea adulto (si viene acompañado, viene)
+        const show = box ? isAdult : attending;
+        g.style.display = show ? 'block' : 'none';
+        g.querySelectorAll('input').forEach((r) => {
+            r.required = show;
+            if (!show) r.checked = false;
+        });
+    });
+}
+
+document.querySelectorAll('input[name="attendance"]').forEach((r) => r.addEventListener('change', updateMenuRequired));
+document.addEventListener('change', (e) => {
+    if (e.target.matches('input[name^="companionType"]')) updateMenuRequired();
+});
+
 // Cajas de acompañantes según la cantidad elegida
 function companionBoxHTML(i) {
     return `
@@ -257,11 +285,11 @@ function companionBoxHTML(i) {
                 <label>Tipo de invitado *</label>
                 <div class="radio-inline">
                     <label class="radio-option">
-                        <input type="radio" name="companionType${i}" value="Adulto" checked />
+                        <input type="radio" name="companionType${i}" value="Adulto" required />
                         Adulto
                     </label>
                     <label class="radio-option">
-                        <input type="radio" name="companionType${i}" value="Niño" />
+                        <input type="radio" name="companionType${i}" value="Niño" required />
                         Niño
                     </label>
                 </div>
@@ -272,6 +300,20 @@ function companionBoxHTML(i) {
                 <div class="form-row-2">
                     <div><input type="text" id="companionName${i}" required placeholder="Nombre" /></div>
                     <div><input type="text" id="companionLastName${i}" required placeholder="Apellido" /></div>
+                </div>
+            </div>
+
+            <div class="form-group menu-group" style="display: none">
+                <label>Menú *</label>
+                <div class="radio-inline">
+                    <label class="radio-option">
+                        <input type="radio" name="companionMenu${i}" value="Carne" required />
+                        Carne
+                    </label>
+                    <label class="radio-option">
+                        <input type="radio" name="companionMenu${i}" value="Pescado" required />
+                        Pescado
+                    </label>
                 </div>
             </div>
 
@@ -302,6 +344,7 @@ function renderCompanions(total) {
         const i = box.dataset.index;
         saved[i] = {
             type: box.querySelector(`input[name="companionType${i}"]:checked`)?.value,
+            menu: box.querySelector(`input[name="companionMenu${i}"]:checked`)?.value,
             name: document.getElementById(`companionName${i}`).value,
             last: document.getElementById(`companionLastName${i}`).value,
             allergy: document.getElementById(`companionAllergies${i}`).value,
@@ -319,6 +362,9 @@ function renderCompanions(total) {
             if (s.type) {
                 document.querySelector(`input[name="companionType${i}"][value="${s.type}"]`).checked = true;
             }
+            if (s.menu) {
+                document.querySelector(`input[name="companionMenu${i}"][value="${s.menu}"]`).checked = true;
+            }
             document.getElementById(`companionName${i}`).value = s.name;
             document.getElementById(`companionLastName${i}`).value = s.last;
             const sel = document.getElementById(`companionAllergies${i}`);
@@ -327,6 +373,7 @@ function renderCompanions(total) {
             if (s.allergy === 'Otra') document.getElementById(`companionAllergiesOther${i}`).value = s.other;
         }
     }
+    updateMenuRequired();
 }
 
 if (companionCount && companionList) {
@@ -339,17 +386,34 @@ function collectCompanions() {
     return Array.from(companionList.querySelectorAll('.companion-box'))
         .map((box) => {
             const i = box.dataset.index;
-            const tipo = box.querySelector(`input[name="companionType${i}"]:checked`)?.value || 'Adulto';
+            const tipo = box.querySelector(`input[name="companionType${i}"]:checked`)?.value || '';
             const nombre = document.getElementById(`companionName${i}`).value.trim();
             const apellidos = document.getElementById(`companionLastName${i}`).value.trim();
+            const menu = box.querySelector(`input[name="companionMenu${i}"]:checked`)?.value;
+            const menuTxt = menu ? ` [Menú: ${menu}]` : '';
             const alergias = resolveAllergy(`companionAllergies${i}`, `companionAllergiesOther${i}`);
-            return `${tipo}: ${nombre} ${apellidos} (${alergias})`;
+            return `${tipo}: ${nombre} ${apellidos}${menuTxt} (${alergias})`;
         })
         .join(' | ');
 }
 
+// Lista estructurada de acompañantes (una entrada por persona) para la hoja de cálculo
+function collectCompanionsList() {
+    if (!companionList) return [];
+    return Array.from(companionList.querySelectorAll('.companion-box')).map((box) => {
+        const i = box.dataset.index;
+        return {
+            tipo: box.querySelector(`input[name="companionType${i}"]:checked`)?.value || '',
+            nombre: document.getElementById(`companionName${i}`).value.trim(),
+            apellidos: document.getElementById(`companionLastName${i}`).value.trim(),
+            menu: box.querySelector(`input[name="companionMenu${i}"]:checked`)?.value || '',
+            alergias: resolveAllergy(`companionAllergies${i}`, `companionAllergiesOther${i}`),
+        };
+    });
+}
+
 // ---- Envío del RSVP (Google Apps Script) ----
-const scriptURL = 'PEGAR_AQUI_TU_URL_DE_GOOGLE_APPS_SCRIPT';
+const scriptURL = 'https://script.google.com/macros/s/AKfycbwPAlrHeLYuh_Obcp_qzftu_4Sbqx6n39g9cz5z4J_gvFagtZ8FWd7lRy2oDZY7crfb/exec';
 const rsvpForm = document.getElementById('rsvpForm');
 
 if (rsvpForm) {
@@ -371,11 +435,13 @@ if (rsvpForm) {
             nombre: document.getElementById('guestName').value.trim(),
             apellidos: document.getElementById('guestLastName').value.trim(),
             asistencia: attendanceChecked ? attendanceChecked.value : '',
+            menu: document.querySelector('input[name="menu"]:checked')?.value || '',
             alergias: resolveAllergy('allergies', 'allergiesOther'),
             cancion: document.getElementById('song').value.trim(),
             conAcompanante: hasCompanionChecked ? hasCompanionChecked.value : 'No',
             numAcompanantes: companionCount ? companionCount.value || '0' : '0',
             acompanantes: collectCompanions(),
+            listaAcompanantes: collectCompanionsList(),
         };
 
         fetch(scriptURL, {
@@ -387,6 +453,7 @@ if (rsvpForm) {
             .then(() => {
                 feedback.textContent = `¡Muchas gracias, ${formData.nombre}! Tu confirmación se ha registrado con éxito.`;
                 rsvpForm.reset();
+                updateMenuRequired();
                 if (companionSection) companionSection.style.display = 'none';
                 if (companionList) companionList.innerHTML = '';
                 document.getElementById('allergiesOther').closest('.other-field').classList.remove('is-open');
@@ -514,8 +581,6 @@ function isMobileOrTabletView() {
     }
 
     function openModal(triggerInput) {
-        if (!isMobileOrTabletView()) return;
-
         if (closeTimer) {
             clearTimeout(closeTimer);
             closeTimer = null;
@@ -548,10 +613,9 @@ function isMobileOrTabletView() {
     }
 
     document.addEventListener('change', function (e) {
-        if (!isMobileOrTabletView()) return;
-
+        // Funciona en móvil, tablet y ordenador; solo para la pregunta de asistencia
         const target = e.target;
-        if (!target || !target.matches('input[type="radio"]')) return;
+        if (!target || !target.matches('input[type="radio"][name="attendance"]')) return;
 
         if (isDeclineOption(target)) {
             openModal(target);
@@ -676,53 +740,6 @@ function isMobileOrTabletView() {
         document.body.appendChild(spark);
         setTimeout(() => spark.remove(), 860);
     }, { passive: true });
-
-    // -----------------------------------------
-    // B. MICRO-TEMBLOR Y TEXTO TEMPORAL EN "NO" (SOLO PC)
-    // -----------------------------------------
-    function setupDesktopDeclineHover() {
-        const radios = document.querySelectorAll('input[type="radio"]');
-        radios.forEach((radio) => {
-            const label =
-                (radio.id && document.querySelector(`label[for="${radio.id}"]`)) ||
-                radio.closest('label');
-
-            if (!label) return;
-
-            const text = label.textContent.trim().toLowerCase();
-            const val = (radio.value || '').toLowerCase();
-            const isDecline =
-                val.includes('fuerza') ||
-                val.includes('lamentablemente') ||
-                val === 'no' ||
-                text.includes('fuerza no me acompaña') ||
-                text.includes('lamentablemente');
-
-            if (!isDecline) return;
-
-            const targetEl = label.querySelector('span') || label;
-            const originalHTML = targetEl.innerHTML;
-            let resetTimer = null;
-
-            label.addEventListener('mouseenter', () => {
-                if (!isDesktop()) return;
-
-                if (resetTimer) clearTimeout(resetTimer);
-
-                targetEl.classList.remove('rsvp-desktop-nudge');
-                void targetEl.offsetWidth; // Reinicia animación CSS
-                targetEl.classList.add('rsvp-desktop-nudge');
-                targetEl.textContent = '¿Seguro? Piénsalo bien...';
-
-                resetTimer = setTimeout(() => {
-                    targetEl.innerHTML = originalHTML;
-                    targetEl.classList.remove('rsvp-desktop-nudge');
-                }, 1300);
-            });
-        });
-    }
-
-    setupDesktopDeclineHover();
 
     // -----------------------------------------
     // C. GUIÑO "JUEGOS DEL HAMBRE": AUDIO + GIF DEL SINSAJO

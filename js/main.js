@@ -5,7 +5,6 @@
     const btn = document.getElementById('openGatefoldBtn');
     const scene = document.getElementById('gatefoldScene');
     const overlay = document.getElementById('gatefoldOverlay');
-    const xwing = document.querySelector('.xwing-container');
 
     if (!btn || !scene || !overlay) return;
 
@@ -30,7 +29,7 @@
             document.body.classList.remove('gatefold-locked');
         }, 3600);
 
-        // 4. A los 8.6s (200ms tras acabar el fundido de 1.8s), ocultamos el overlay
+        // 4. Ocultamos el overlay del todo
         setTimeout(() => {
             overlay.style.display = 'none';
         }, 8600);
@@ -40,7 +39,7 @@
 // =========================================
 // 1. CUENTA ATRÁS
 // =========================================
-const weddingDate = new Date('2027-04-03T12:30:00').getTime();
+const weddingDate = new Date('2027-04-03T18:30:00').getTime();
 
 function updateCountdown() {
     const now = new Date().getTime();
@@ -416,7 +415,72 @@ function collectCompanionsList() {
 const scriptURL = 'https://script.google.com/macros/s/AKfycbwPAlrHeLYuh_Obcp_qzftu_4Sbqx6n39g9cz5z4J_gvFagtZ8FWd7lRy2oDZY7crfb/exec';
 const rsvpForm = document.getElementById('rsvpForm');
 
+// ---- Validación propia: mensajes junto a cada campo en vez del aviso del navegador ----
+function clearFieldError(group) {
+    group.classList.remove('has-error');
+    group.querySelector(':scope > .field-error')?.remove();
+    group.querySelectorAll('.has-error').forEach((el) => el.classList.remove('has-error'));
+}
+
+function showFieldError(group, message) {
+    if (group.querySelector(':scope > .field-error')) return;
+    group.classList.add('has-error');
+    const p = document.createElement('p');
+    p.className = 'field-error';
+    p.setAttribute('role', 'alert');
+    p.textContent = message;
+    group.appendChild(p);
+}
+
+function validateRsvpForm() {
+    rsvpForm.querySelectorAll('.form-group').forEach(clearFieldError);
+
+    const invalid = Array.from(rsvpForm.querySelectorAll('[required]')).filter(
+        (el) => el.offsetParent !== null && !el.checkValidity()
+    );
+
+    invalid.forEach((el) => {
+        const group = el.closest('.form-group');
+        if (!group) return;
+        el.classList.add('has-error');
+        const isRadio = el.type === 'radio';
+        showFieldError(group, isRadio ? 'Elige una opción' : el.tagName === 'SELECT' ? 'Selecciona una opción' : 'Rellena este campo');
+    });
+
+    if (invalid.length) {
+        const first = invalid[0];
+        const group = first.closest('.form-group') || first;
+        group.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        if (first.type !== 'radio') first.focus({ preventScroll: true });
+    }
+    return invalid.length === 0;
+}
+
 if (rsvpForm) {
+    rsvpForm.noValidate = true;
+
+    // Se registra antes que los demás "submit" para frenarlos si falta algo
+    rsvpForm.addEventListener('submit', function (e) {
+        const feedback = document.getElementById('rsvpFeedback');
+        if (!validateRsvpForm()) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            feedback.style.display = 'block';
+            feedback.style.color = '#a94442';
+            feedback.textContent = 'Te faltan campos por rellenar. Los hemos marcado arriba.';
+        } else {
+            feedback.textContent = '';
+        }
+    });
+
+    // Al corregir un campo, desaparece su aviso
+    const limpiar = (e) => {
+        const group = e.target.closest?.('.form-group');
+        if (group) clearFieldError(group);
+    };
+    rsvpForm.addEventListener('input', limpiar);
+    rsvpForm.addEventListener('change', limpiar);
+
     rsvpForm.addEventListener('submit', function (e) {
         e.preventDefault();
 
@@ -931,4 +995,376 @@ function isMobileOrTabletView() {
             showHungerGamesTribute(!declined);
         });
     }
+})();
+
+// Frase friki aleatoria en cada tarjeta del programa (Harry Potter / Star Wars)
+(function () {
+    const QUOTES = {
+        precoctel: [
+            '«Llegad al andén 9¾: el tren no espera a nadie.»',
+            '«Este es el camino... bienvenidos a Hogwarts.»',
+            '«Una gran aventura os espera: haced la maleta.»',
+            '«Hace mucho tiempo, en una galaxia muy lejana... empezaba la fiesta.»',
+            '«Las puertas se abren: entrad sin miedo.»'
+        ],
+        ceremonia: [
+            '«Te quiero.» — «Lo sé.»',
+            '«Siempre.»',
+            '«Prometo solemnemente que mis intenciones son buenas.»',
+            '«Que la Fuerza os una por siempre.»',
+            '«Os declaro unidos en la Fuerza y en la magia.»'
+        ],
+        coctel: [
+            '«Estas no son las copas vacías que buscáis.»',
+            '«¡Un brindis con cerveza de mantequilla!»',
+            '«Accio, copa de champán.»',
+            '«Salud, vosotros, y que la Fuerza os acompañe.»',
+            '«Wingardium Leviosa… ¡y arriba esas copas!»'
+        ],
+        cena: [
+            '«Comer o no comer: no hay probar.»',
+            '«Que empiece el banquete: ¡a comer!»',
+            '«Hay más hambre en esta mesa que en toda la galaxia.»',
+            '«Dobby no ha envenenado el menú.»',
+            '«Un banquete que ni el Gran Comedor se atrevería a igualar.»'
+        ],
+        astrocazas: [
+            '«Aterriza donde te digan: la Fuerza no cubre los desperfectos.»',
+            '«Tengo un mal presentimiento… sobre el hueco para aparcar.»',
+            '«Reduce a velocidad sublumínica al acercarte a la finca.»',
+            '«Ala-Y sí, Estrella de la Muerte no.»',
+            '«Que no te vea el Halcón Milenario aparcando mal.»'
+        ],
+        escobas: [
+            '«Prohibido volar sin permiso del Ministerio.»',
+            '«Nimbus, Saeta de Fuego o Barredora: todas bienvenidas, menos la de quidditch.»',
+            '«Recordad: nada de lanzar quaffles dentro del salón.»',
+            '«Aparcad la escoba en el cobertizo… y no os olvidéis el hechizo anti-robos.»',
+            '«Escobas sí, bludgers no.»'
+        ],
+        parking: [
+            '«Esta vez el coche no se lo come el Sauce Boxeador.»',
+            '«Plazas de sobra, ni siquiera hace falta un hechizo de extensión indetectable.»',
+            '«Aparcar aquí es más fácil que ganar a Han Solo al sabacc.»',
+            '«Un hueco para cada coche, nave y escoba.»',
+            '«Aparcamiento garantizado: lo juramos por la Fuerza.»'
+        ],
+        castillos: [
+            '«Mantened a los pequeños felices y la fiesta será eterna.»',
+            '«Salta, salta, joven padawan.»',
+            '«Un castillo hinchable… ¡y sin necesidad de varita!»',
+            '«Que la Fuerza de los saltos te acompañe.»',
+            '«Alohomora: ¡se abren las puertas del castillo!»'
+        ],
+        monitores: [
+            '«Estarán en buenas manos: los mejores Jedi y magos cuidan de ellos.»',
+            '«Los pequeños están a salvo: Dumbledore aprobaría esta guardería.»',
+            '«Hacedlo o no lo hagáis: no hay que intentar… pero ellos lo harán genial.»',
+            '«Mini aprendices de mago, protegidos por la Fuerza.»',
+            '«Expecto Patronum: ¡diversión garantizada!»'
+        ],
+        vestimenta: [
+            '«Los colores de la Casa Gryffindor son bienvenidos.»',
+            '«Cualquier color menos el de un Stormtrooper o un Dementor.»',
+            '«Vístete como si fueras a la Gala de Hogwarts.»',
+            '«Que tu look haga que hasta Yoda diga: impresionante.»',
+            '«Brilla como un cristal kyber.»'
+        ],
+        barra: [
+            '«¡Es una trampa!»: nadie se va a casa antes de las 4:30.',
+            '«Travesura realizada… ¡a bailar hasta el amanecer!»',
+            '«Yo soy tu padre… y hoy invito a la ronda.»',
+            '«Que el ritmo os acompañe.»',
+            '«Expecto Patronum… ¡contra el sueño!»'
+        ]
+    };
+
+    document.querySelectorAll('[data-quote]').forEach((el) => {
+        const list = QUOTES[el.dataset.quote];
+        if (list && list.length) {
+            el.textContent = list[Math.floor(Math.random() * list.length)];
+        }
+    });
+})();
+
+// Magia en las tarjetas: aparición escalonada y chispas al pasar el ratón
+(function () {
+    const cards = document.querySelectorAll('.map-card, .cards-grid > .paper-card');
+    if (!cards.length) return;
+
+    // Aparición al hacer scroll
+    cards.forEach((card, i) => {
+        card.classList.add('reveal');
+        if (card.classList.contains('paper-card')) card.style.setProperty('--delay', (i % 3) * 0.12 + 's');
+    });
+    if ('IntersectionObserver' in window) {
+        const io = new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('in-view');
+                    io.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.15 });
+        cards.forEach((card) => io.observe(card));
+    } else {
+        cards.forEach((card) => card.classList.add('in-view'));
+    }
+
+    // Chispas siguiendo el ratón
+    let last = 0;
+    cards.forEach((card) => {
+        card.addEventListener('mousemove', (e) => {
+            const now = performance.now();
+            if (now - last < 45) return;
+            last = now;
+            const rect = card.getBoundingClientRect();
+            const spark = document.createElement('span');
+            spark.className = 'magic-spark';
+            spark.style.left = e.clientX - rect.left - 4 + 'px';
+            spark.style.top = e.clientY - rect.top - 4 + 'px';
+            spark.style.setProperty('--dx', (Math.random() * 60 - 30) + 'px');
+            spark.style.setProperty('--dy', (Math.random() * 60 - 10) + 'px');
+            card.appendChild(spark);
+            setTimeout(() => spark.remove(), 900);
+        });
+    });
+})();
+
+// Chispas automáticas en la tarjeta de los nombres
+(function () {
+    const card = document.querySelector('.inner-reveal-card');
+    if (!card || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    setInterval(() => {
+        if (document.hidden || !card.closest('.gatefold-scene.zoom-in')) return;
+        const spark = document.createElement('span');
+        spark.className = 'magic-spark';
+        spark.style.left = Math.random() * 100 + '%';
+        spark.style.top = 20 + Math.random() * 70 + '%';
+        spark.style.setProperty('--dx', (Math.random() * 40 - 20) + 'px');
+        spark.style.setProperty('--dy', (-20 - Math.random() * 40) + 'px');
+        card.appendChild(spark);
+        setTimeout(() => spark.remove(), 900);
+    }, 160);
+})();
+
+// Estrellas titilantes extra en la tarjeta de los nombres
+(function () {
+    const card = document.querySelector('.inner-reveal-card');
+    if (!card) return;
+    const spots = [
+        [6, 10, 0.9], [22, 6, 0.6], [40, 12, 0.8], [62, 5, 0.6], [80, 14, 0.7],
+        [4, 45, 0.7], [94, 48, 0.9], [10, 82, 0.8], [30, 90, 0.6],
+        [52, 86, 0.9], [72, 92, 0.6], [92, 80, 0.8]
+    ];
+    spots.forEach(([x, y, size], i) => {
+        const star = document.createElement('span');
+        star.className = 'magic-star';
+        star.textContent = i % 3 === 0 ? '✧' : '✦';
+        star.style.left = x + '%';
+        star.style.top = y + '%';
+        star.style.fontSize = size + 'rem';
+        star.style.setProperty('--dur', (2.2 + (i % 4) * 0.7) + 's');
+        star.style.setProperty('--delay', (1.5 + i * 0.35) + 's');
+        card.appendChild(star);
+    });
+})();
+
+// Estrellas titilantes en la portada (sobre las puertas, giran con ellas al abrirse)
+(function () {
+    const doors = document.querySelectorAll('.door .door-content');
+    if (!doors.length) return;
+
+    doors.forEach((content, doorIndex) => {
+        const isLeft = doorIndex === 0;
+        for (let i = 0; i < 14; i++) {
+            let x, y;
+            // Se evita la zona del sello (borde central, a media altura)
+            do {
+                x = 4 + Math.random() * 88;
+                y = 4 + Math.random() * 90;
+            } while ((isLeft ? x > 62 : x < 38) && y > 28 && y < 72);
+
+            const star = document.createElement('span');
+            star.className = 'cover-star';
+            star.textContent = Math.random() < 0.3 ? '✧' : '✦';
+            star.style.left = x + '%';
+            star.style.top = y + '%';
+            star.style.fontSize = (0.6 + Math.random() * 0.9).toFixed(2) + 'rem';
+            star.style.setProperty('--dur', (2.6 + Math.random() * 2.6).toFixed(1) + 's');
+            star.style.setProperty('--delay', (Math.random() * 4).toFixed(1) + 's');
+            content.appendChild(star);
+        }
+    });
+})();
+
+// Parallax con el ratón en el fondo de la tarjeta de los nombres (solo ordenadores con ratón)
+(function () {
+    const layers = document.querySelectorAll('.plx');
+    const overlay = document.getElementById('gatefoldOverlay');
+    if (!layers.length || !overlay) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!window.matchMedia('(pointer: fine)').matches) return;
+
+    function populate(layer, count, build) {
+        for (let i = 0; i < count; i++) {
+            const el = build();
+            el.style.left = Math.random() * 100 + '%';
+            el.style.top = Math.random() * 100 + '%';
+            layer.appendChild(el);
+        }
+    }
+
+    const far = document.querySelector('.plx-far');
+    const mid = document.querySelector('.plx-mid');
+    const near = document.querySelector('.plx-near');
+
+    // Lejos: puntitos de luz
+    populate(far, 46, () => {
+        const d = document.createElement('span');
+        d.className = 'plx-dot';
+        const s = 3 + Math.random() * 5;
+        d.style.width = d.style.height = s + 'px';
+        d.style.opacity = (0.35 + Math.random() * 0.4).toFixed(2);
+        return d;
+    });
+
+    // Medio y cerca: estrellas que titilan, más grandes cuanto más cerca
+    function starBuilder(minRem, maxRem) {
+        return () => {
+            const s = document.createElement('span');
+            s.className = 'plx-star';
+            s.textContent = Math.random() < 0.3 ? '✧' : '✦';
+            s.style.fontSize = (minRem + Math.random() * (maxRem - minRem)).toFixed(2) + 'rem';
+            s.style.setProperty('--dur', (3 + Math.random() * 3).toFixed(1) + 's');
+            s.style.setProperty('--delay', (Math.random() * 4).toFixed(1) + 's');
+            return s;
+        };
+    }
+    populate(mid, 22, starBuilder(0.7, 1.2));
+    populate(near, 10, starBuilder(1.3, 2.1));
+
+    // Movimiento suavizado hacia la posición del ratón
+    let targetX = 0, targetY = 0, curX = 0, curY = 0, running = true;
+
+    document.addEventListener('mousemove', (e) => {
+        targetX = (e.clientX / window.innerWidth - 0.5) * 2;
+        targetY = (e.clientY / window.innerHeight - 0.5) * 2;
+    });
+
+    function frame() {
+        if (!running) return;
+        // Cuando la portada desaparece del todo, se deja de animar
+        if (overlay.style.display === 'none') {
+            running = false;
+            return;
+        }
+        curX += (targetX - curX) * 0.06;
+        curY += (targetY - curY) * 0.06;
+        layers.forEach((layer) => {
+            const depth = parseFloat(layer.dataset.depth) || 10;
+            layer.style.transform = `translate3d(${(-curX * depth).toFixed(2)}px, ${(-curY * depth).toFixed(2)}px, 0)`;
+        });
+        requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+})();
+
+// Fondo con parallax muy sutil al hacer scroll (motas y estrellas doradas casi transparentes)
+(function () {
+    const scroller = document.querySelector('.invitation-scroll-area');
+    if (!scroller) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const isFine = window.matchMedia('(pointer: fine)').matches;
+    // Capas: cuanto más lejos, más lenta; la cercana se mueve algo más
+    const LAYERS = [
+        { factor: 0.05, dots: isFine ? 22 : 10, stars: 0, size: [4, 9] },
+        { factor: 0.1, dots: 0, stars: isFine ? 12 : 6, size: [0.8, 1.2] },
+        { factor: 0.16, dots: 0, stars: isFine ? 6 : 3, size: [1.3, 1.9] }
+    ];
+
+    const root = document.createElement('div');
+    root.className = 'bg-parallax';
+    root.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(root);
+
+    const layers = LAYERS.map((cfg) => {
+        const el = document.createElement('div');
+        el.className = 'bgp-layer';
+        root.appendChild(el);
+        return { cfg, el, built: false };
+    });
+
+    function build() {
+        const viewH = window.innerHeight;
+        const totalScroll = Math.max(0, scroller.scrollHeight - scroller.clientHeight);
+        layers.forEach((layer, index) => {
+            const { cfg, el } = layer;
+            // La capa necesita ser más alta que la pantalla para cubrir todo el recorrido
+            const height = viewH + totalScroll * cfg.factor;
+            el.style.height = height + 'px';
+            el.textContent = '';
+
+            if (index === 0) {
+                const glow = document.createElement('div');
+                glow.className = 'bgp-glow';
+                glow.style.top = height * 0.15 + 'px';
+                el.appendChild(glow);
+                const glow2 = glow.cloneNode();
+                glow2.style.top = height * 0.65 + 'px';
+                el.appendChild(glow2);
+            }
+
+            for (let i = 0; i < cfg.dots; i++) {
+                const d = document.createElement('span');
+                d.className = 'bgp-dot';
+                const s = cfg.size[0] + Math.random() * (cfg.size[1] - cfg.size[0]);
+                d.style.width = d.style.height = s + 'px';
+                d.style.left = Math.random() * 100 + '%';
+                d.style.top = Math.random() * height + 'px';
+                el.appendChild(d);
+            }
+            for (let i = 0; i < cfg.stars; i++) {
+                const s = document.createElement('span');
+                s.className = 'bgp-star';
+                s.textContent = Math.random() < 0.3 ? '✧' : '✦';
+                s.style.fontSize = (cfg.size[0] + Math.random() * (cfg.size[1] - cfg.size[0])).toFixed(2) + 'rem';
+                s.style.left = Math.random() * 96 + '%';
+                s.style.top = Math.random() * height + 'px';
+                s.style.setProperty('--dur', (6 + Math.random() * 5).toFixed(1) + 's');
+                s.style.setProperty('--delay', (Math.random() * 6).toFixed(1) + 's');
+                el.appendChild(s);
+            }
+        });
+        update();
+    }
+
+    function update() {
+        const y = scroller.scrollTop;
+        layers.forEach(({ cfg, el }) => {
+            el.style.transform = `translate3d(0, ${(-y * cfg.factor).toFixed(1)}px, 0)`;
+        });
+    }
+
+    let ticking = false;
+    scroller.addEventListener('scroll', () => {
+        if (ticking) return;
+        ticking = true;
+        requestAnimationFrame(() => {
+            update();
+            ticking = false;
+        });
+    }, { passive: true });
+
+    let resizeTimer;
+    window.addEventListener('resize', () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(build, 250);
+    });
+
+    // El alto del contenido se conoce del todo cuando acaba de cargar (mapa, fuentes…)
+    build();
+    window.addEventListener('load', () => setTimeout(build, 400));
 })();

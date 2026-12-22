@@ -423,6 +423,8 @@
         const isTouchFirst = window.matchMedia('(pointer: coarse)').matches;
         return isIPad || isMobileAgent || isTouchFirst;
     }
+    window.isMobileOrTabletDevice = isMobileOrTablet;
+    window.openDoomEasterEgg = () => openDoomModal();
 
     function ensureDoomModal() {
         if (modalEl) return modalEl;
@@ -568,4 +570,228 @@
             }
         }
     });
+})();
+// =========================================
+// PERSONAJE ITINERANTE: una snitch dorada que da pistas del easter egg (solo ordenadores)
+// =========================================
+(function () {
+    if (typeof window.isMobileOrTabletDevice !== 'function' || window.isMobileOrTabletDevice()) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const HINTS = [
+        'Psst… ¿has probado a pulsar <strong>Alt + D</strong>?',
+        'Dicen que <strong>5 clics rápidos</strong> en un mismo punto abren algo…',
+        'Escribe el nombre del demonio… <strong>d·o·o·m</strong> 👹',
+        'Hay un secreto escondido en esta web. Las teclas lo saben.',
+        'Cinco toques, un solo sitio, y la galaxia se pone peligrosa…',
+        'Baja hasta el final de la página: bajo la firma de los novios <strong>brilla algo</strong>…',
+        'Los novios esconden un botón junto a su nombre, en el <strong>pie de página</strong>. Casi no se ve…',
+        'Allí donde la página se acaba, una estrella apagada espera que la <strong>pulses</strong> ✦'
+    ];
+
+    // Botón escondido en el pie de página (solo ordenadores)
+    const footer = document.querySelector('footer');
+    if (footer && typeof window.openDoomEasterEgg === 'function') {
+        const secret = document.createElement('button');
+        secret.type = 'button';
+        secret.className = 'doom-secret-btn';
+        secret.tabIndex = -1;
+        secret.setAttribute('aria-hidden', 'true');
+        secret.textContent = '✦';
+        secret.addEventListener('click', () => window.openDoomEasterEgg());
+        footer.appendChild(secret);
+    }
+    const FLIGHT_MS = 28000;
+    const BUBBLE_FROM_MS = 6000;
+    const BUBBLE_TO_MS = 20000;
+
+    let hintIndex = Math.floor(Math.random() * HINTS.length);
+    let busy = false;
+
+    function introFinished() {
+        const overlay = document.getElementById('gatefoldOverlay');
+        const overlayGone = !overlay || overlay.classList.contains('is-done') || overlay.style.display === 'none';
+        return overlayGone && !document.body.classList.contains('gatefold-locked');
+    }
+
+    function doomOpen() {
+        const modal = document.getElementById('doomEasterEggModal');
+        return !!modal && !modal.hidden;
+    }
+
+    function rand(min, max) {
+        return min + Math.random() * (max - min);
+    }
+
+    function nextHint() {
+        const text = HINTS[hintIndex % HINTS.length];
+        hintIndex += 1;
+        return text;
+    }
+
+    function fly() {
+        if (busy || document.hidden || doomOpen() || !introFinished()) {
+            schedule(5000);
+            return;
+        }
+        busy = true;
+
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        const fromLeft = Math.random() < 0.5;
+        const startX = fromLeft ? -90 : w + 40;
+        const endX = fromLeft ? w + 40 : -90;
+        const dir = fromLeft ? 1 : -1;
+
+        // Puntos intermedios dentro de la pantalla para que la burbuja se vea entera
+        const p1 = [fromLeft ? rand(w * 0.2, w * 0.4) : rand(w * 0.6, w * 0.8), rand(h * 0.2, h * 0.7)];
+        const p2 = [rand(w * 0.35, w * 0.65), rand(h * 0.15, h * 0.65)];
+        const p3 = [fromLeft ? rand(w * 0.6, w * 0.8) : rand(w * 0.2, w * 0.4), rand(h * 0.2, h * 0.7)];
+
+        const el = document.createElement('button');
+        el.type = 'button';
+        el.className = 'doom-guide';
+        el.tabIndex = -1;
+        el.setAttribute('aria-hidden', 'true');
+        el.innerHTML = `
+            <span class="doom-guide-bubble"></span>
+            <span class="doom-guide-body" style="--dir:${dir}">
+                <svg viewBox="0 0 64 40" width="58" height="36" aria-hidden="true">
+                    <defs>
+                        <radialGradient id="snitchGold" cx="40%" cy="35%" r="70%">
+                            <stop offset="0" stop-color="#fff6d6"/>
+                            <stop offset="0.5" stop-color="#e3c586"/>
+                            <stop offset="1" stop-color="#a68a64"/>
+                        </radialGradient>
+                    </defs>
+                    <g class="snitch-wing snitch-wing-l"><path d="M26 20 C14 4 2 6 1 12 C4 20 14 24 26 21 Z" fill="#fcfbf9" stroke="#a68a64" stroke-width="1"/></g>
+                    <g class="snitch-wing snitch-wing-r"><path d="M38 20 C50 4 62 6 63 12 C60 20 50 24 38 21 Z" fill="#fcfbf9" stroke="#a68a64" stroke-width="1"/></g>
+                    <circle cx="32" cy="22" r="9" fill="url(#snitchGold)" stroke="#8a7050" stroke-width="1"/>
+                </svg>
+            </span>`;
+        document.body.appendChild(el);
+
+        const bubble = el.querySelector('.doom-guide-bubble');
+        bubble.innerHTML = nextHint();
+
+        let anim = el.animate([
+            { transform: `translate(${startX}px, ${rand(h * 0.2, h * 0.7)}px)`, offset: 0 },
+            { transform: `translate(${p1[0]}px, ${p1[1]}px)`, offset: 0.25 },
+            { transform: `translate(${p2[0]}px, ${p2[1]}px)`, offset: 0.5 },
+            { transform: `translate(${p3[0]}px, ${p3[1]}px)`, offset: 0.75 },
+            { transform: `translate(${endX}px, ${rand(h * 0.15, h * 0.7)}px)`, offset: 1 }
+        ], { duration: FLIGHT_MS, easing: 'ease-in-out', fill: 'forwards' });
+
+        const showTimer = setTimeout(() => el.classList.add('is-talking'), BUBBLE_FROM_MS);
+        const hideTimer = setTimeout(() => el.classList.remove('is-talking'), BUBBLE_TO_MS);
+
+        let finished = false;
+        function finish(poof) {
+            if (finished) return;
+            finished = true;
+            clearTimeout(showTimer);
+            clearTimeout(hideTimer);
+            if (!poof) anim.cancel();
+            if (poof) {
+                el.classList.add('is-poof');
+                setTimeout(() => el.remove(), 500);
+            } else {
+                el.remove();
+            }
+            busy = false;
+            schedule(rand(10000, 20000));
+        }
+
+        anim.onfinish = () => finish(false);
+
+        // --- Arrastrar la snitch: se agita, aletea como loca y al soltarla escapa ---
+        const QUIPS = [
+            '¡Eh, suéltame! 😤',
+            '¡Cosquillas! 🤭',
+            '¡Soy más rápida que una saeta de fuego!',
+            '¡Casi me pillas!',
+            '¡Que me despeinas las alas!'
+        ];
+        const DRAG_THRESHOLD = 6;
+        let dragging = false;
+        let moved = false;
+        let startPointer = null;
+        let grabOffset = null;
+        let escaping = false;
+
+        el.addEventListener('pointerdown', (e) => {
+            if (escaping || finished || e.button !== 0) return;
+            e.preventDefault();
+            const rect = el.getBoundingClientRect();
+            // La animación de vuelo se congela justo donde está y pasamos a moverla a mano
+            anim.cancel();
+            el.style.transform = `translate(${rect.left}px, ${rect.top}px)`;
+            grabOffset = [e.clientX - rect.left, e.clientY - rect.top];
+            startPointer = [e.clientX, e.clientY];
+            dragging = true;
+            moved = false;
+            el.setPointerCapture(e.pointerId);
+            el.classList.add('is-grabbed');
+        });
+
+        el.addEventListener('pointermove', (e) => {
+            if (!dragging) return;
+            if (!moved && Math.hypot(e.clientX - startPointer[0], e.clientY - startPointer[1]) > DRAG_THRESHOLD) {
+                moved = true;
+                bubble.innerHTML = QUIPS[Math.floor(Math.random() * QUIPS.length)];
+                el.classList.add('is-talking');
+            }
+            const x = Math.min(Math.max(e.clientX - grabOffset[0], -20), window.innerWidth - 40);
+            const y = Math.min(Math.max(e.clientY - grabOffset[1], 40), window.innerHeight - 40);
+            el.style.transform = `translate(${x}px, ${y}px)`;
+        });
+
+        el.addEventListener('pointerup', (e) => {
+            if (!dragging) return;
+            dragging = false;
+            el.classList.remove('is-grabbed');
+            if (el.hasPointerCapture(e.pointerId)) el.releasePointerCapture(e.pointerId);
+
+            if (!moved) {
+                // Un simple clic: suelta otra pista y se esfuma
+                bubble.innerHTML = nextHint();
+                el.classList.add('is-talking');
+                escaping = true;
+                setTimeout(() => finish(true), 3500);
+                return;
+            }
+
+            // Al soltarla, hace una pirueta y sale zumbando por el lado más cercano
+            escaping = true;
+            const rect = el.getBoundingClientRect();
+            const goLeft = rect.left < window.innerWidth / 2;
+            const exitX = goLeft ? -120 : window.innerWidth + 60;
+            const y0 = rect.top;
+            el.classList.add('is-escaping');
+            el.querySelector('.doom-guide-body').style.setProperty('--dir', goLeft ? -1 : 1);
+            bubble.innerHTML = '¡Hasta la vista! ✨';
+            const midX = rect.left + (exitX - rect.left) * 0.35;
+            anim = el.animate([
+                { transform: `translate(${rect.left}px, ${y0}px)` },
+                { transform: `translate(${rect.left}px, ${y0 - 70}px)`, offset: 0.12 },
+                { transform: `translate(${midX}px, ${y0 + 30}px)`, offset: 0.4 },
+                { transform: `translate(${rect.left + (exitX - rect.left) * 0.7}px, ${y0 - 60}px)`, offset: 0.7 },
+                { transform: `translate(${exitX}px, ${y0 - 20}px)` }
+            ], { duration: 2400, easing: 'ease-in', fill: 'forwards' });
+            anim.onfinish = () => finish(false);
+        });
+    }
+
+    let timer = null;
+    function schedule(ms) {
+        clearTimeout(timer);
+        timer = setTimeout(fly, ms);
+    }
+
+    // Primera aparición: poco después de que termine la apertura de la invitación
+    const introPoll = setInterval(() => {
+        if (!introFinished()) return;
+        clearInterval(introPoll);
+        schedule(rand(500, 1500));
+    }, 500);
 })();

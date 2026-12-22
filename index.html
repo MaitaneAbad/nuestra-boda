@@ -5,6 +5,33 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Nuestra Boda — Alianza Mágica &amp; Galáctica</title>
+    <meta name="description"
+        content="Maitane &amp; Javier se casan el 3 de abril de 2027. Una alianza entre la Fuerza y la Magia: confirma tu asistencia y descubre todos los detalles." />
+    <meta name="theme-color" content="#f8f5ee" />
+
+    <!-- Favicon: el sello de la invitación -->
+    <link rel="icon" type="image/png" sizes="64x64" href="media/img/favicon-64.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="media/img/favicon-192.png" />
+    <link rel="apple-touch-icon" href="media/img/apple-touch-icon.png" />
+
+    <!-- Vista previa al compartir (WhatsApp, Telegram, redes) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_ES" />
+    <meta property="og:site_name" content="Nuestra Boda" />
+    <meta property="og:title" content="Maitane &amp; Javier — Nuestra Boda" />
+    <meta property="og:description"
+        content="Una alianza entre la Fuerza y la Magia · 3 de abril de 2027. ¡Abre la invitación!" />
+    <meta property="og:url" content="https://maitaneabad.github.io/nuestra-boda/" />
+    <meta property="og:image" content="https://maitaneabad.github.io/nuestra-boda/media/img/og-sello.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="400" />
+    <meta property="og:image:height" content="400" />
+    <meta property="og:image:alt" content="Sello de la invitación de boda de Maitane y Javier" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="Maitane &amp; Javier — Nuestra Boda" />
+    <meta name="twitter:description"
+        content="Una alianza entre la Fuerza y la Magia · 3 de abril de 2027. ¡Abre la invitación!" />
+    <meta name="twitter:image" content="https://maitaneabad.github.io/nuestra-boda/media/img/og-sello.png" />
 
     <!-- Tipografías editoriales elegantes -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -18,9 +45,6 @@
     <link rel="stylesheet" href="css/doom.css" />
     <link rel="stylesheet" href="css/pruebas.css" />
 
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
-    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js" defer></script>
-    <script src="js/xwing.js" defer></script>
     <script src="js/main.js" defer></script>
     <script src="js/doom.js" defer></script>
 </head>
@@ -31,6 +55,13 @@
         <div class="gatefold-scene" id="gatefoldScene">
             <!-- Fondo interior revelado al abrir -->
             <div class="gatefold-inner-bg">
+                <!-- Capas de fondo con parallax (se mueven con el ratón; la tarjeta no) -->
+                <div class="parallax" aria-hidden="true">
+                    <div class="plx plx-glow" data-depth="14"></div>
+                    <div class="plx plx-far" data-depth="10"></div>
+                    <div class="plx plx-mid" data-depth="24"></div>
+                    <div class="plx plx-near" data-depth="44"></div>
+                </div>
                 <div class="inner-reveal-card">
                     <p class="inner-subtitle">Una alianza entre la Fuerza y la Magia</p>
                     <h2 class="inner-names">Maitane &amp; Javier</h2>
@@ -80,7 +111,9 @@
         <nav>
             <a href="#inicio">Inicio</a>
             <a href="#evento">El Gran Día</a>
+            <a href="#vestimenta">Vestimenta</a>
             <a href="#asistencia">Confirmar</a>
+            <a href="#contacto">Contacto</a>
         </nav>
 
         <!-- Cabecera Principal -->
@@ -120,30 +153,162 @@
                     Aquí tenéis las
                     coordenadas para no perderos en la galaxia.
                 </p>
+                <a class="map-card" target="_blank" rel="noopener"
+                    href="https://www.google.com/maps/place//data=!4m2!3m1!1s0xd41f5671867a871:0xfc7ced8dc3e7015e?sa=X&amp;ved=1t:8290&amp;ictx=111"
+                    aria-label="Abrir M-404, km 23, Cubas de la Sagra en Google Maps">
+                    <div class="map-frame">
+                        <iframe loading="lazy" tabindex="-1" title="Mapa de la ubicación"
+                            src="https://maps.google.com/maps?q=M-404,+km+23,+28978+Cubas+de+la+Sagra,+Madrid&amp;z=14&amp;output=embed"></iframe>
+                    </div>
+                    <span class="map-caption">
+                        <strong>M-404, km 23, 28978 Cubas de la Sagra, Madrid</strong>
+                        <em>Toca el mapa para abrirlo en Google Maps ✦</em>
+                    </span>
+                </a>
 
                 <div class="cards-grid">
                     <article class="paper-card">
-                        <h3>La Ceremonia</h3>
-                        <p class="card-time">12:30 Horas</p>
+                        <h3>El Pre-cóctel</h3>
+                        <p class="card-time">18:30 Horas</p>
                         <p class="card-detail">
-                            Jardines del Gran Salón
-                            <br />
-                            Calle de la Alianza, 42 — Madrid
+                            Las puertas de la Finca La Plata se abren: la aventura comienza
                         </p>
-                        <a href="https://maps.google.com" target="_blank" rel="noopener" class="btn-outline">Ver
-                            Mapa</a>
+                        <p class="card-quote" data-quote="precoctel">«Llegad al andén 9¾: el tren no espera a nadie.»</p>
                     </article>
 
                     <article class="paper-card">
-                        <h3>El Banquete</h3>
-                        <p class="card-time">14:30 Horas</p>
+                        <h3>La Ceremonia</h3>
+                        <p class="card-time">19:00 Horas</p>
                         <p class="card-detail">
-                            Finca El Bosque Encantado
-                            <br />
-                            Carretera de las Estrellas, km 12
+                            Dos destinos se unen para siempre: que comience la ceremonia
                         </p>
-                        <a href="https://maps.google.com" target="_blank" rel="noopener" class="btn-outline">Cómo
-                            Llegar</a>
+                        <p class="card-quote" data-quote="ceremonia">«Te quiero.» — «Lo sé.»</p>
+                    </article>
+
+                    <article class="paper-card">
+                        <h3>El Cóctel</h3>
+                        <p class="card-time">19:30 – 21:00 Horas</p>
+                        <p class="card-detail">
+                            Brindis con cerveza de mantequilla (o algo más fuerte)
+                        </p>
+                        <p class="card-quote" data-quote="coctel">«Estas no son las copas vacías que buscáis.»</p>
+                    </article>
+
+                    <article class="paper-card">
+                        <h3>La Cena</h3>
+                        <p class="card-time">21:00 – 23:30 Horas</p>
+                        <p class="card-detail">
+                            Banquete digno del Gran Comedor de Hogwarts
+                        </p>
+                        <p class="card-quote" data-quote="cena">«Comer o no comer: no hay probar.»</p>
+                    </article>
+
+                    <article class="paper-card">
+                        <h3>Barra Libre</h3>
+                        <p class="card-time">23:30 – 04:30 Horas</p>
+                        <p class="card-detail">
+                            Que la Fuerza (y el ritmo) os acompañe hasta el amanecer
+                        </p>
+                        <p class="card-quote" data-quote="barra">«¡Es una trampa!»: nadie se va a casa antes de las 4:30.</p>
+                    </article>
+                </div>
+            </section>
+
+            <div class="divider"><span>✦</span></div>
+
+            <!-- Transporte -->
+            <section id="transporte">
+                <h2>Transporte</h2>
+                <p class="section-intro">
+                    Vengáis como vengáis, hay sitio para todos. Consultad las normas de tráfico galáctico y mágico.
+                </p>
+
+                <div class="cards-grid">
+                    <article class="paper-card">
+                        <h3>Astrocazas</h3>
+                        <p class="card-time">Tamaño máximo: Ala-Y</p>
+                        <p class="card-detail">
+                            Se admiten astrocazas de todo tipo, siempre que no superen el tamaño de un Ala-Y.
+                            Los destructores estelares, por favor, que se queden en órbita.
+                        </p>
+                        <p class="card-quote" data-quote="astrocazas">«Aterriza donde te digan: la Fuerza no cubre los desperfectos.»</p>
+                    </article>
+
+                    <article class="paper-card">
+                        <h3>Escobas</h3>
+                        <p class="card-time">Modelos homologados</p>
+                        <p class="card-detail">
+                            Válidas todas las escobas homologadas por el Ministerio de Magia, excepto las de quidditch.
+                            Esas se quedan en el cobertizo.
+                        </p>
+                        <p class="card-quote" data-quote="escobas">«Prohibido volar sin permiso del Ministerio.»</p>
+                    </article>
+
+                    <article class="paper-card">
+                        <h3>Aparcamiento</h3>
+                        <p class="card-time">En la propia finca</p>
+                        <p class="card-detail">
+                            Si venís por tierra, tranquilos: hay aparcamiento en la propia Finca La Plata.
+                        </p>
+                        <p class="card-quote" data-quote="parking">«Esta vez el coche no se lo come el Sauce Boxeador.»</p>
+                    </article>
+                </div>
+            </section>
+
+            <div class="divider"><span>✦</span></div>
+
+            <!-- Código de vestimenta -->
+            <section id="vestimenta">
+                <h2>Código de Vestimenta</h2>
+                <p class="section-intro">
+                    Para que la galaxia (y el castillo) luzcan espectaculares, os pedimos un pequeño detalle.
+                </p>
+
+                <div class="cards-grid">
+                    <article class="paper-card dress-card">
+                        <h3>Para ellas</h3>
+                        <div class="dress-swatches" aria-hidden="true">
+                            <span class="swatch swatch-white"></span>
+                            <span class="swatch swatch-black"></span>
+                        </div>
+                        <p class="card-time">Ni blanco ni negro</p>
+                        <p class="card-detail">
+                            Ni el blanco de los soldados imperiales ni el negro del Lado Oscuro.
+                            <br />
+                            ¡Cualquier otro color es bienvenido!
+                        </p>
+                        <p class="card-quote" data-quote="vestimenta">«Los colores de la Casa Gryffindor son bienvenidos.»</p>
+                    </article>
+                </div>
+            </section>
+
+            <div class="divider"><span>✦</span></div>
+
+            <!-- Espacio para los peques -->
+            <section id="peques">
+                <h2>Pequeños Padawans y Aprendices de Magos</h2>
+                <p class="section-intro">
+                    Los más pequeños también son invitados de honor. Tendrán su propio espacio para pasarlo en grande
+                    mientras los mayores disfrutamos de la fiesta.
+                </p>
+
+                <div class="cards-grid">
+                    <article class="paper-card">
+                        <h3>Castillos Hinchables</h3>
+                        <p class="card-time">Zona de juegos</p>
+                        <p class="card-detail">
+                            Un castillo digno de Hogwarts para saltar, correr y soñar sin parar
+                        </p>
+                        <p class="card-quote" data-quote="castillos">«Mantened a los pequeños felices y la fiesta será eterna.»</p>
+                    </article>
+
+                    <article class="paper-card">
+                        <h3>Monitores</h3>
+                        <p class="card-time">Cóctel y cena</p>
+                        <p class="card-detail">
+                            Estarán con ellos durante el cóctel y la cena para que todos podáis disfrutar tranquilos
+                        </p>
+                        <p class="card-quote" data-quote="monitores">«Estarán en buenas manos: los mejores Jedi y magos cuidan de ellos.»</p>
                     </article>
                 </div>
             </section>
@@ -154,7 +319,7 @@
             <section id="asistencia">
                 <h2>Confirmación de Asistencia</h2>
                 <p class="section-intro">
-                    Por favor, confírmanos tu asistencia antes del 1 de noviembre para preparar vuestro sitio en la
+                    Por favor, confírmanos tu asistencia antes del <strong>3 de marzo</strong> para preparar vuestro sitio en la
                     mesa.
                 </p>
 
@@ -260,6 +425,36 @@
                         </button>
                         <p id="rsvpFeedback" class="feedback-msg"></p>
                     </form>
+                </div>
+            </section>
+
+            <div class="divider"><span>✦</span></div>
+
+            <!-- Contacto -->
+            <section id="contacto">
+                <h2>Contacto</h2>
+                <p class="section-intro">
+                    ¿Tenéis alguna duda o necesitáis algo? Mandadnos una señal, ¡estamos para ayudaros!
+                </p>
+
+                <div class="cards-grid">
+                    <article class="paper-card contact-card">
+                        <h3>Maitane</h3>
+                        <p class="card-detail">
+                            <a class="contact-link" href="tel:+34603045554">603 045 554</a>
+                            <br />
+                            <a class="contact-link" href="mailto:maitaneabadconde@gmail.com">maitaneabadconde@gmail.com</a>
+                        </p>
+                    </article>
+
+                    <article class="paper-card contact-card">
+                        <h3>Javier</h3>
+                        <p class="card-detail">
+                            <a class="contact-link" href="tel:+34628007424">628 007 424</a>
+                            <br />
+                            <a class="contact-link" href="mailto:arrakis03@gmail.com">arrakis03@gmail.com</a>
+                        </p>
+                    </article>
                 </div>
             </section>
         </main>

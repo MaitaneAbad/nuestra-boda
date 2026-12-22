@@ -116,3 +116,144 @@
     font-family: monospace, sans-serif;
     font-size: 1rem;
 }
+
+/* =========================================
+   PERSONAJE ITINERANTE (snitch) — solo ordenadores
+   ========================================= */
+.doom-guide {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 900;
+    background: none;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+    will-change: transform;
+    filter: drop-shadow(0 0 8px rgba(227, 197, 134, 0.8));
+}
+
+.doom-guide-body {
+    display: block;
+    transform: scaleX(var(--dir, 1));
+    animation: guide-bob 1.4s ease-in-out infinite;
+}
+
+.doom-guide-body svg {
+    display: block;
+    overflow: visible;
+}
+
+.snitch-wing {
+    transform-box: fill-box;
+    animation: wing-flap 0.14s ease-in-out infinite alternate;
+}
+
+.snitch-wing-l { transform-origin: 100% 60%; }
+.snitch-wing-r { transform-origin: 0% 60%; animation-direction: alternate; }
+
+@keyframes wing-flap {
+    from { transform: scaleY(1) rotate(0); }
+    to { transform: scaleY(0.45) rotate(-6deg); }
+}
+
+@keyframes guide-bob {
+    0%, 100% { translate: 0 -4px; }
+    50% { translate: 0 5px; }
+}
+
+.doom-guide-bubble {
+    position: absolute;
+    bottom: calc(100% + 6px);
+    left: 50%;
+    width: max-content;
+    max-width: 230px;
+    padding: 10px 14px;
+    transform: translateX(-50%) scale(0.85);
+    opacity: 0;
+    pointer-events: none;
+    background: var(--bg-paper, #fcfbf9);
+    border: 1px solid var(--accent-gold, #a68a64);
+    box-shadow: 0 6px 18px rgba(92, 73, 56, 0.2);
+    color: var(--ink-sepia, #5c4938);
+    font-family: var(--font-body, Georgia, serif);
+    font-size: 0.85rem;
+    line-height: 1.35;
+    text-align: center;
+    filter: none;
+    transition: opacity 0.4s ease, transform 0.4s ease;
+}
+
+.doom-guide.is-talking .doom-guide-bubble {
+    opacity: 1;
+    transform: translateX(-50%) scale(1);
+}
+
+.doom-guide.is-poof {
+    transition: opacity 0.5s ease, scale 0.5s ease;
+    opacity: 0;
+    scale: 1.8;
+}
+
+/* Botón escondido en el pie de página */
+.doom-secret-btn {
+    display: block;
+    margin: 14px auto 0;
+    background: none;
+    border: 0;
+    padding: 4px 10px;
+    cursor: pointer;
+    font-size: 1rem;
+    color: var(--accent-gold, #a68a64);
+    opacity: 0.12;
+    transition: opacity 0.4s ease, transform 0.6s ease, text-shadow 0.4s ease;
+}
+
+.doom-secret-btn:hover {
+    opacity: 1;
+    transform: rotate(180deg) scale(1.4);
+    text-shadow: 0 0 10px rgba(214, 180, 120, 1), 0 0 20px rgba(214, 180, 120, 0.7);
+}
+
+/* Arrastrar y soltar la snitch */
+.doom-guide {
+    cursor: grab;
+    touch-action: none;
+}
+
+.doom-guide.is-grabbed {
+    cursor: grabbing;
+}
+
+.doom-guide.is-grabbed .doom-guide-body {
+    animation: guide-shake 0.18s linear infinite;
+}
+
+.doom-guide.is-grabbed .snitch-wing,
+.doom-guide.is-escaping .snitch-wing {
+    animation-duration: 0.045s;
+}
+
+.doom-guide.is-escaping .doom-guide-body {
+    animation: guide-loop 0.9s ease-in-out infinite;
+}
+
+.doom-guide.is-escaping .doom-guide-bubble {
+    opacity: 1;
+    transform: translateX(-50%) scale(1);
+}
+
+@keyframes guide-shake {
+    0% { rotate: -10deg; translate: -2px 0; }
+    50% { rotate: 10deg; translate: 2px -2px; }
+    100% { rotate: -10deg; translate: -2px 0; }
+}
+
+@keyframes guide-loop {
+    0% { rotate: 0deg; }
+    100% { rotate: 360deg; }
+}
+
+.doom-guide-bubble {
+    border-radius: 12px;
+}

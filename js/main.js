@@ -508,14 +508,32 @@ if (rsvpForm) {
             listaAcompanantes: collectCompanionsList(),
         };
 
+        // Se lee la respuesta del script: solo se da por bueno si responde { ok: true }.
+        // Si tarda más de 25 s se corta para no dejar al invitado esperando.
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 25000);
+
         fetch(scriptURL, {
             method: 'POST',
-            mode: 'no-cors',
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
             body: JSON.stringify(formData),
+            signal: controller.signal,
         })
-            .then(() => {
-                feedback.textContent = `¡Muchas gracias, ${formData.nombre}! Tu confirmación se ha registrado con éxito.`;
+            .then((response) => {
+                if (!response.ok) throw new Error('HTTP ' + response.status);
+                return response.json();
+            })
+            .then((result) => {
+                if (!result || result.ok !== true) {
+                    throw new Error((result && result.error) || 'Respuesta no válida del servidor');
+                }
+                // Salto de línea con un <br> real; el nombre va como texto para que nunca se interprete como HTML
+                feedback.textContent = '';
+                feedback.append(
+                    `¡Muchas gracias, ${formData.nombre}!`,
+                    document.createElement('br'),
+                    'Tu confirmación se ha registrado con éxito.'
+                );
                 rsvpForm.reset();
                 updateMenuRequired();
                 if (companionSection) companionSection.style.display = 'none';
@@ -534,9 +552,13 @@ if (rsvpForm) {
             .catch((error) => {
                 console.error('Error!', error.message);
                 feedback.style.color = '#a94442';
-                feedback.textContent = 'Hubo un pequeño error en la red galáctica. Por favor, inténtalo de nuevo.';
+                feedback.textContent =
+                    error.name === 'AbortError'
+                        ? 'La respuesta tarda demasiado. Comprueba tu conexión e inténtalo de nuevo; tus datos siguen aquí.'
+                        : 'No hemos podido guardar tu confirmación. Inténtalo de nuevo en unos minutos; tus datos siguen aquí.';
             })
             .finally(() => {
+                clearTimeout(timeoutId);
                 submitBtn.disabled = false;
                 submitBtn.textContent = 'Enviar Confirmación';
             });
@@ -951,7 +973,7 @@ function isMobileOrTabletView() {
             quoteEl.textContent =
                 'Hemos recibido tu respuesta. Te echaremos de menos en el banquete, pero que la suerte esté siempre de tu parte.';
 
-            stopMockingjayAudio();
+            playMockingjayWhistle();
 
             if (mediaFrameEl) {
                 mediaFrameEl.hidden = true;

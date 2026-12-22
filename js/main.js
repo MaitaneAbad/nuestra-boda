@@ -1028,6 +1028,13 @@ function isMobileOrTabletView() {
             '«Dobby no ha envenenado el menú.»',
             '«Un banquete que ni el Gran Comedor se atrevería a igualar.»'
         ],
+        contacto: [
+            '«Una lechuza, un holograma o un mensaje: vosotros ya sabéis cómo.»',
+            '«Enviad una lechuza… o un WhatsApp, que llega antes.»',
+            '«Ayudadnos, Obi-Wan Kenobi… no, mejor escribidnos directamente.»',
+            '«Utilizad el canal habitual: la Fuerza lo transmite.»',
+            '«Si necesitáis algo, el patronus ya sabe dónde encontrarnos.»'
+        ],
         astrocazas: [
             '«Aterriza donde te digan: la Fuerza no cubre los desperfectos.»',
             '«Tengo un mal presentimiento… sobre el hueco para aparcar.»',

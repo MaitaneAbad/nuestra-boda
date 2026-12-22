@@ -521,6 +521,15 @@ if (rsvpForm) {
                 if (companionSection) companionSection.style.display = 'none';
                 if (companionList) companionList.innerHTML = '';
                 document.getElementById('allergiesOther').closest('.other-field').classList.remove('is-open');
+
+                // Desaparece todo el formulario y solo queda el mensaje de agradecimiento
+                Array.from(rsvpForm.children).forEach((child) => {
+                    if (child !== feedback) child.style.display = 'none';
+                });
+                const intro = rsvpForm.closest('section')?.querySelector('.section-intro');
+                if (intro) intro.style.display = 'none';
+                feedback.style.color = 'var(--ink-sepia)';
+                feedback.classList.add('rsvp-success');
             })
             .catch((error) => {
                 console.error('Error!', error.message);

@@ -230,7 +230,8 @@ function setupOtherField(selectId, inputId) {
     select.addEventListener('change', () => {
         const isOther = select.value === 'Otra';
         wrap.classList.toggle('is-open', isOther);
-        input.required = isOther && selectId === 'allergies'; // obligatorio solo para el invitado
+        // obligatorio solo para el invitado, y solo si asiste
+        input.required = isOther && selectId === 'allergies' && menuRequired();
         if (isOther) input.focus({ preventScroll: true });
         else input.value = '';
     });
@@ -255,6 +256,17 @@ function updateMenuRequired() {
     const attending = menuRequired();
     // "¿Vienes con acompañante?" solo es obligatorio si asisten
     companionRadios.forEach((r) => (r.required = attending));
+
+    // Las intolerancias del invitado solo son obligatorias si asisten
+    const allergySelect = document.getElementById('allergies');
+    if (allergySelect) {
+        allergySelect.required = attending;
+        const allergyOther = document.getElementById('allergiesOther');
+        if (allergyOther) allergyOther.required = attending && allergySelect.value === 'Otra';
+        const mark = document.querySelector('label[for="allergies"] .req-mark');
+        if (mark) mark.style.display = attending ? '' : 'none';
+        if (!attending) clearFieldError(allergySelect.closest('.form-group'));
+    }
     document.querySelectorAll('.menu-group').forEach((g) => {
         // El menú de un acompañante solo aplica si es adulto
         const box = g.closest('.companion-box');
@@ -548,6 +560,11 @@ if (rsvpForm) {
                 if (intro) intro.style.display = 'none';
                 feedback.style.color = 'var(--ink-sepia)';
                 feedback.classList.add('rsvp-success');
+
+                // El guiño de los Juegos del Hambre sale cuando la confirmación se ha guardado de verdad
+                document.dispatchEvent(
+                    new CustomEvent('rsvp:saved', { detail: { attending: formData.asistencia === 'Sí' } })
+                );
             })
             .catch((error) => {
                 console.error('Error!', error.message);
@@ -1001,31 +1018,10 @@ function isMobileOrTabletView() {
         });
     }
 
-    // Engancha con el formulario RSVP al enviarse
-    const rsvpForm = document.querySelector('#confirmar form, #rsvp form, form');
-    if (rsvpForm) {
-        rsvpForm.addEventListener('submit', (e) => {
-            e.preventDefault();
-
-            const checkedRadio = rsvpForm.querySelector('input[type="radio"]:checked');
-            const val = (checkedRadio?.value || '').toLowerCase();
-            const labelText = (
-                (checkedRadio?.id &&
-                    document.querySelector(`label[for="${checkedRadio.id}"]`)?.textContent) ||
-                checkedRadio?.closest('label')?.textContent ||
-                ''
-            ).toLowerCase();
-
-            const declined =
-                val.includes('fuerza') ||
-                val.includes('lamentablemente') ||
-                val === 'no' ||
-                labelText.includes('fuerza no me acompaña') ||
-                labelText.includes('lamentablemente');
-
-            showHungerGamesTribute(!declined);
-        });
-    }
+    // El guiño aparece cuando la confirmación se ha guardado de verdad (no antes de saber si falló)
+    document.addEventListener('rsvp:saved', (e) => {
+        showHungerGamesTribute(!!(e.detail && e.detail.attending));
+    });
 })();
 
 // Frase friki aleatoria en cada tarjeta del programa (Harry Potter / Star Wars)
